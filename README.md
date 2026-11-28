@@ -29,6 +29,8 @@ extensions are supported; an empirical rate is used only when justified.
 Explicit standard and experimental-ablation runs remain available. See
 [Deep research mode](docs/DEEP_RESEARCH.md).
 
+Run `vorhersage guide` for the workflow and `vorhersage next` in the project directory for the next step. The [workflow guide](docs/AGENT_GUIDE.md) is also available before installation.
+
 ## Install
 
 ```bash

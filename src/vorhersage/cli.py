@@ -763,6 +763,18 @@ def dispatch(args):
             return study.next_task(w, args.output, args.run)
         with s.connect() as c:
             defined = c.execute("SELECT 1 FROM artifacts WHERE id=?", (study.BINDING,)).fetchone()
+            single = c.execute("SELECT 1 FROM artifacts WHERE id=?", (study.BRIEF,)).fetchone()
+        if not single:
+            require(not args.output, "Choose a portfolio run with --run before exporting a research task.")
+            status = w.status()
+            if status["runs"]:
+                message = "Use vorhersage status to select a run, then vorhersage next --run RUN_ID."
+            elif status["questions"]:
+                message = "Select a question from vorhersage status, then use vorhersage run start QUESTION_ID."
+            else:
+                message = "Use vorhersage question add --help to define the first portfolio question."
+            return {"mode": "portfolio", "question_count": len(status["questions"]),
+                    "run_count": len(status["runs"]), "recommendation": message}
         if not defined:
             require(not args.output, "Define the question before exporting a research task.")
             return study.show(s)
@@ -875,7 +887,9 @@ def main(argv=None):
             return
         data = dispatch(args)
         if human_output(args):
-            if args.command == "report":
+            if args.command == "next" and data.get("mode") == "portfolio":
+                print(data["recommendation"])
+            elif args.command == "report":
                 print("Report saved to " + str(args.output.resolve()))
             else:
                 print(study_text.render(data if args.command in ("start", "define", "show", "revise") else study.show(Store(args.project))))

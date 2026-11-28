@@ -305,6 +305,8 @@ class StudyTests(unittest.TestCase):
         self.assertEqual(json.loads(explicit)["data"]["task"], task["task"])
         portfolio = self.root / "portfolio"
         self.cli("init", portfolio)
+        self.assertIn("question add", self.cli("next", "--project", portfolio))
+        self.assertEqual(json.loads(self.cli("next", "--project", portfolio, "--json"))["data"]["mode"], "portfolio")
         self.assertIn("portfolio project", self.cli("show", "--project", portfolio, success=False))
         error = self.cli("show", "--project", portfolio, "--json", success=False)
         self.assertEqual(json.loads(error)["status"], "error")

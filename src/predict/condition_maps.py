@@ -165,13 +165,19 @@ def render(result):
     return "\n".join(lines)
 
 
+def resolution_histories(c):
+    histories = {}
+    for resolution in Store.all(c, "resolution"):
+        key = resolution["question_id"], resolution["question_version"]
+        histories.setdefault(key, []).append(resolution)
+    return histories
+
+
 def score(store, name, revision=None):
     """Score recorded judgments whose full conditioning path can be observed."""
     with store.connect() as c:
         spec = _snapshot(c, name, revision)
-        histories = {}
-        for r in Store.all(c, "resolution"):
-            histories.setdefault((r["question_id"], r["question_version"]), []).append(r)
+        histories = resolution_histories(c)
     rows = []
     for path, node in spec["nodes"].items():
         parents = [(spec["nodes"][p]["condition"], outcome) for p, outcome in reversed(list(_parents(path)))]

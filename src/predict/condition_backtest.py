@@ -19,10 +19,14 @@ def _summary(rows):
 
 def backtest(series):
     check(series, "condition_backtest")
+    return score_cases(series["cases"])
+
+
+def score_cases(cases):
     scored, excluded = [], []
     seen = set()
     observed = {"yes": 0, "no": 0}
-    for case in series["cases"]:
+    for case in cases:
         day = case["date"]
         # fromisoformat also accepts compact dates and ISO week dates.
         require(
@@ -44,6 +48,9 @@ def backtest(series):
             if case["conditional"][branch] is None:
                 reasons.append("missing_realized_forecast")
         row = {"case_id": case_id, "date": day, "branch": branch, "outcome": outcome}
+        if "source" in case:
+            row["source"] = case["source"]
+        reasons.extend(case.get("reasons", ()))
         if reasons:
             excluded.append({**row, "reasons": reasons})
             continue

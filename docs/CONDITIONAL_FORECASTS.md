@@ -55,6 +55,32 @@ Dates use YYYY-MM-DD. The date serves as the default case ID. Supply a distinct 
 
 A positive `brier_reduction` means lower average loss after conditioning. For the rounded example above the loss rises from 0.2601 to 0.36, giving a reduction of −0.0999. Each branch shows how often it occurred, how often it could be scored, and its contribution to the overall reduction. The case list ranks dates by absolute change in loss and retains the sign. Read `predict schema condition_backtest` for the input contract. [Weather-guidance replay](../examples/conditional_weather/README.md#does-yesterdays-high-add-information-to-weather-guidance)
 
+## Backtest saved map revisions in a project
+
+For a prospective comparison, record your **unconditional target forecast before splitting the root**. Then record the chance of the condition and the target forecasts on both branches, as in this example with two already registered questions. The numbers illustrate the workflow.
+
+```bash
+predict condition-map new launch-study launch --forecaster analyst
+predict condition-map forecast launch-study root 0.40 --reason "Initial launch estimate."
+predict condition-map split launch-study root permission
+predict condition-map forecast launch-study root 0.50 --reason "Early permission estimate."
+predict condition-map forecast launch-study root.yes 0.80 --reason "Launch estimate given early permission."
+predict condition-map forecast launch-study root.no 0.20 --reason "Launch estimate without early permission."
+predict condition-map show launch-study --json
+```
+
+Record the revision you intend to evaluate before observing the outcomes. In a new map the six commands above produce revision 6. Resolve the two pinned question versions with the usual `predict resolve --from resolution.json` workflow, giving the time each answer became known. Then run:
+
+```bash
+predict condition-map backtest --project . --map launch-study@6
+```
+
+Repeat `--map NAME@REVISION` to include more cases. Each selected revision contributes one case, dated by the target deadline in UTC. For a series of independent targets, select one revision per target. The default baseline is the direct root forecast. For a map that only has branch estimates, use `--baseline implied` to compare with the map's probability-weighted headline. The output labels that choice.
+
+The latest resolution of the pinned condition question selects the root branch. The latest resolution of the pinned target supplies its binary outcome. If a selected branch was later split, Predict uses the direct target forecast preserved at that branch. If it has only a subtree, Predict averages its target estimates over the further possibilities. This keeps the comparison about learning the first answer.
+
+Every scored or excluded case includes its forecast input paths, probabilities, recording times, question versions, resolution history, and eligibility cutoffs in `source`. Inputs must predate both the event deadlines and the earliest recorded knowledge of their outcomes. Derived estimates also account for the deadlines and knowledge times of contributing conditions. Late inputs, missing estimates, and unresolved, void, or disputed outcomes appear in `excluded`. A corrected resolution can change the branch or outcome on a rerun. A fresh forecast made after observing the condition belongs in a separate study arm.
+
 ## Evaluate and extend
 
 Record outcomes through the ordinary `predict resolve` workflow. Then use `predict condition-map score boston --revision N` to evaluate the judgments in a specific map revision against the latest resolutions. The condition probability receives its own binary Brier score. A target sub-forecast receives a score when its path occurred and its target resolved. The output identifies unrealized paths, missing or disputed outcomes, and forecasts recorded after an applicable deadline or outcome became known. The implied target probability is a derived number and is displayed by `show`.

@@ -82,7 +82,7 @@ Use research capture and packet audit to preserve provenance and source relation
 Use research search QUERY --provider exa|firecrawl and research fetch URL --provider firecrawl|exa for explicit web requests. Set EXA_API_KEY or FIRECRAWL_API_KEY in the environment. Each call saves a retrieval; research list/show reads it offline. Use research capture --retrieval ID --from findings.json to attach your findings to saved source IDs. Searches count as research; report their usage when submitting a task.
 To map a target, identify earlier observable events that would materially change its probability. Give each its own resolution rule and deadline with question add. Estimate both branches using the full path and record evidence or a reason for each estimate.
 Use net new NAME --target QUESTION_ID for linked discrete events. Add nodes and tables, check and save NAME@VERSION. Use net query with --observe, --do, or --soft, and net rank, support, and next to identify influential weak inputs. Run schema network for the portable document.
-Use condition-map new NAME TARGET, split NAME PATH QUESTION, and forecast NAME PATH PROBABILITY --reason TEXT to map observable conditions and forecast each branch. Show the tree with condition-map show NAME and evaluate recorded sub-forecasts with condition-map score NAME. Compare a dated baseline and branch forecasts with condition-map backtest --from FILE (schema condition_backtest).
+Use condition-map new NAME TARGET, split NAME PATH QUESTION, and forecast NAME PATH PROBABILITY --reason TEXT to map observable conditions and forecast each branch. Show the tree with condition-map show NAME and evaluate recorded sub-forecasts with condition-map score NAME. Backtest a pinned project revision with condition-map backtest --map NAME@REVISION, or supply a dated series with --from FILE (schema condition_backtest).
 Use scenario for optional mixtures/sensitivity, relation for implications, coherence to audit.
 Use odds-ledger for declared likelihood ratios and export-widget FORECAST_ID for an offline interactive audit.
 Use timeline add/gaps/analyze/shift/compare/report for deadline models; NAME@VERSION selects a fixed model and --format text gives readable output.
@@ -221,7 +221,12 @@ def parser():
     maps = commands.add_parser("condition-map", help="Map conditional questions and forecast their branches")
     actions = maps.add_subparsers(dest="action", required=True)
     backtest = actions.add_parser("backtest", help="Score a dated series of paired baseline and conditional forecasts")
-    backtest.add_argument("--from", dest="input", required=True, help="condition_backtest JSON file or - for stdin")
+    source = backtest.add_mutually_exclusive_group(required=True)
+    source.add_argument("--from", dest="input", help="condition_backtest JSON file or - for stdin")
+    source.add_argument("--map", dest="maps", action="append", metavar="NAME@REVISION",
+                        help="Read a pinned project map and its resolutions (repeat for more cases)")
+    backtest.add_argument("--baseline", choices=("recorded", "implied"),
+                          help="For saved maps: direct root forecast (default) or weighted map estimate")
     for action in ("new", "split", "forecast", "show", "score", "archive"):
         ap = actions.add_parser(action)
         ap.add_argument("name", help="Map name in this project")
@@ -633,6 +638,10 @@ def dispatch(args):
         return networks.execute(w, args, evidence_references)
     if command == "condition-map":
         if args.action == "backtest":
+            if args.maps:
+                from .condition_map_replay import backtest_maps
+                return backtest_maps(s, args.maps, args.baseline or "recorded")
+            require(args.baseline is None, "--baseline applies to --map; file input supplies its own baseline.")
             from .condition_backtest import backtest
             return backtest(load(args.input))
         if args.action == "archive":

@@ -9,7 +9,7 @@ from math import isfinite
 from replay import ARCHIVE, STATIONS
 
 
-def cases(station):
+def observations_for(station):
     raw = ARCHIVE / STATIONS[station] / "research/raw"
     observations = {}
     with (raw / "observed_history.csv").open() as stream:
@@ -20,6 +20,11 @@ def cases(station):
                 raise ValueError(f"Invalid {station} observation for {day}")
             observations[day] = high
 
+    return observations
+
+
+def forecast_samples(station, observations):
+    raw = ARCHIVE / STATIONS[station] / "research/raw"
     guidance = {}
     with (raw / "nbs_history.csv").open() as stream:
         for row in csv.DictReader(stream):
@@ -57,22 +62,39 @@ def cases(station):
         branch = "yes" if observations[day - previous] >= 80 else "no"
         branch_errors[branch].append(error)
 
-    def estimate(high, errors):
-        return (1 + sum(high + error >= 80 for error in errors)) / (len(errors) + 2)
+    for day in dates[cutoff:]:
+        high = guidance[day]
+        yield {
+            "station": station,
+            "date": day.isoformat(),
+            "train_through": dates[cutoff - 1].isoformat(),
+            "guidance_f": high,
+            "branch": "yes" if observations[day - previous] >= 80 else "no",
+            "baseline": [high + e for e in all_errors],
+            "conditional": {
+                k: [high + e for e in errors] for k, errors in branch_errors.items()
+            },
+        }
+
+
+def cases(station):
+    observations = observations_for(station)
+
+    def estimate(samples):
+        return (1 + sum(value >= 80 for value in samples)) / (len(samples) + 2)
 
     return {
         "cases": [
             {
-                "date": day.isoformat(),
-                "baseline": estimate(guidance[day], all_errors),
+                "date": row["date"],
+                "baseline": estimate(row["baseline"]),
                 "conditional": {
-                    k: estimate(guidance[day], errors)
-                    for k, errors in branch_errors.items()
+                    k: estimate(samples) for k, samples in row["conditional"].items()
                 },
-                "branch": "yes" if observations[day - previous] >= 80 else "no",
-                "outcome": int(observations[day] >= 80),
+                "branch": row["branch"],
+                "outcome": int(observations[date.fromisoformat(row["date"])] >= 80),
             }
-            for day in dates[cutoff:]
+            for row in forecast_samples(station, observations)
         ]
     }
 

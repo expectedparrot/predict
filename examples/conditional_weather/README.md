@@ -42,3 +42,27 @@ python examples/conditional_weather/guidance_cases.py NYC | predict condition-ma
 ```
 
 [Chicago guidance archive](../market_workbench/chicago_20260917/research/raw/nbs_history.csv) · [New York guidance archive](../market_workbench/nyc_20260916/research/raw/nbs_history.csv)
+
+## Do the two scores agree when they use exactly the same samples?
+
+They still point in opposite directions at both stations. Conditioning on yesterday’s high slightly improved the forecast distribution for the actual temperature, as measured by the continuous ranked probability score (CRPS). It worsened the probability forecast for reaching 80°F on those same dates. Lower values are better within each score.
+
+| Station | Held-out days | CRPS, baseline → conditional (°F) | Brier at ≥80°F, baseline → conditional |
+| --- | ---: | ---: | ---: |
+| Chicago Midway | 20 | 1.48037 → 1.47337 | 0.04438 → 0.05577 |
+| New York Central Park | 11 | 0.87056 → 0.84552 | 0.06396 → 0.06566 |
+
+We kept the same chronological split, 42-hour guidance, and realized hot/cool branches. For each target day, the baseline distribution adds each training residual to that day’s guidance. Each branch uses the residuals from its own training subset. We saved those equally weighted temperature samples separately from the outcomes. We then derived the event probability as the fraction of the exact same samples at or above 80°F. A sample of exactly 80°F counts as a hit. The two extra counts used in the earlier binary replay are omitted here.
+
+For these whole-degree observations and samples, CRPS equals the sum of Brier losses across all whole-degree thresholds, multiplied by the 1°F spacing. We checked this identity for every date and both scored distributions. Performance can improve across thresholds in aggregate while getting worse at the one threshold that matters for a decision. On September 7 in Chicago the high was exactly 80°F. Conditioning cut the event probability from 48.7% to 38.5%, producing the largest Brier deterioration there. In New York removing the smoothing reduced the mean Brier deterioration from 0.00723 to 0.00169. These results describe the same small historical holdouts; the samples were reconstructed retrospectively.
+
+[Daily forecast samples before scoring](frozen_samples.jsonl) · [Per-day probabilities, outcomes, and scores](same_sample_scores.csv) · [Experiment code](same_samples.py)
+
+Reproduce from the repository root with Predict installed. The scoring step reads the frozen distributions and observed highs. It runs Predict's distribution scorer and paired condition backtest without refitting either forecast.
+
+```bash
+python examples/conditional_weather/same_samples.py freeze > /tmp/predict-weather-samples.jsonl
+python examples/conditional_weather/same_samples.py score /tmp/predict-weather-samples.jsonl > /tmp/predict-weather-scores.csv
+diff examples/conditional_weather/frozen_samples.jsonl /tmp/predict-weather-samples.jsonl
+diff examples/conditional_weather/same_sample_scores.csv /tmp/predict-weather-scores.csv
+```

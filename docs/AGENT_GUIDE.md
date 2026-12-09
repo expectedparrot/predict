@@ -394,6 +394,8 @@ compact human-readable history; the JSON report retains full manifests.
 
 ## Storage and limits
 
+For a saved replay, run `predict benchmark compare --from evaluation.json`. Add `--pair LEFT RIGHT` to compare the cases shared by all declared forecasters with every case available to those two. Inspect the counts and individual differences before interpreting a ranking.
+
 For historical benchmark questions, use `benchmark import-halawi`,
 `benchmark start`, and `benchmark evaluate`. The [executable replay guide](../examples/backtesting/README.md)
 documents bundle separation, cutoff conventions, policy fields, and the first

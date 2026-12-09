@@ -6,6 +6,8 @@ accepted 69. See [results and interpretation](RESULTS.md) and the
 [machine-readable summary](summary.json). Most parsed responses report
 recognizing the historical outcome; this is not a clean forecasting skill test.
 
+A [cohort sensitivity replay](COHORTS.md) shows which pairwise conclusions change when another forecaster has missing responses.
+
 Remote job: `ce56feeb-f4bc-4275-a771-d32303453150`. The [submission](submission.json),
 [completion receipt](completion.json), [original responses](results.ep),
 [strict evaluation](evaluation.json), and [post-hoc evaluation](posthoc_evaluation.json)

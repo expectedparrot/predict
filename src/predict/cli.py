@@ -10,7 +10,7 @@ from pathlib import Path
 
 from . import __version__
 from .common import Error, load, require
-from .backtesting import prepare_halawi, start_case, evaluate_replay
+from .backtesting import prepare_halawi, start_case, evaluate_replay, compare_replay
 from .evaluation import evaluate
 from .evidence import Epiq, audit as audit_evidence, capture_bundle, capture_finding
 from .scenarios import calculate as calculate_scenario
@@ -76,7 +76,7 @@ Questions and profiles are versioned/frozen; issued forecasts never change in pl
 When monitoring is due, start a run with previous_forecast_id or resolve the exact question version.
 Use simulation questions for fixtures and retrospective mode for hindsight work.
 Evaluate selects the latest eligible forecast per forecaster and question at a fixed cutoff.
-Use benchmark import-halawi/start/evaluate for explicit historical replay; it preserves actual issue times.
+Use benchmark import-halawi/start/evaluate for explicit historical replay; it preserves actual issue times. Run benchmark compare --from EVALUATION.json to inspect how missing forecasts affect paired Brier comparisons.
 Declare research_status at run start; an after-research judgment is not a pre-research prior.
 Use research capture and packet audit to preserve provenance and source relationships.
 Use research search QUERY --provider exa|firecrawl and research fetch URL --provider firecrawl|exa for explicit web requests. Set EXA_API_KEY or FIRECRAWL_API_KEY in the environment. Each call saves a retrieval; research list/show reads it offline. Use research capture --retrieval ID --from findings.json to attach your findings to saved source IDs. Searches count as research; report their usage when submitting a task.
@@ -514,6 +514,9 @@ def parser():
             ap.add_argument("--packet", required=True)
     benchmark = commands.add_parser("benchmark")
     sub = benchmark.add_subparsers(dest="action", required=True)
+    compare = sub.add_parser("compare", help="Compare all-forecaster and pairwise Brier scores in a saved replay")
+    compare.add_argument("--from", dest="input", required=True, help="JSON output of benchmark evaluate")
+    compare.add_argument("--pair", nargs=2, metavar=("LEFT", "RIGHT"), help="Limit the report to two named forecasters")
     imp = sub.add_parser("import-halawi")
     imp.add_argument("--from", dest="input", required=True)
     imp.add_argument("--out", type=Path, required=True)
@@ -880,6 +883,8 @@ def dispatch(args):
     if command == "evaluate":
         return evaluate(s, load(args.input))
     if command == "benchmark":
+        if args.action == "compare":
+            return compare_replay(load(args.input), args.pair)
         if args.action == "import-halawi":
             return prepare_halawi(args.input, args.out, revision=args.revision, split=args.split,
                                   limit=args.limit, seed=args.seed, days_after_open=args.days_after_open,

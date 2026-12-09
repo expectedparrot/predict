@@ -23,8 +23,10 @@ def test_nested_forecasts_and_open_branches(project):
     maps.forecast(s, "demo", "root.no", .1, "Target if late")
     direct = maps.forecast(s, "demo", "root.yes", .8, "Target if early")
     assert direct["probability"] == pytest.approx(.38)
+    assert direct["nodes"][0]["expected_brier_reduction"] == pytest.approx(.4 * .6 * .7 ** 2)
     expanded = maps.split(s, "demo", "root.yes", "local")
     assert expanded["probability"] is None
+    assert expanded["nodes"][0]["expected_brier_reduction"] is None
     assert expanded["nodes"][1]["target_forecast"]["probability"] == .8
     maps.forecast(s, "demo", "root.yes", .5, "Second gate given first")
     maps.forecast(s, "demo", "root.yes.yes", .9, "Both gates met")
@@ -39,6 +41,7 @@ def test_zero_weight_and_rejected_edits(project):
     maps.forecast(s, "demo", "root", 0, "Impossible in this fixture")
     baseline = maps.forecast(s, "demo", "root.no", .4, "Reachable branch")
     assert baseline["probability"] == .4
+    assert baseline["nodes"][0]["expected_brier_reduction"] == 0
     with pytest.raises(Error, match="Stale"):
         maps.forecast(s, "demo", "root", .6, "Retry", expected_revision=1)
     for invalid in ("early", "target"):

@@ -121,7 +121,14 @@ def analyze(spec):
         node = nodes[path]
         row = {"path": path, **node, "target_probability": estimates[path]}
         if "condition" in node:
-            row["conditional_difference"] = gaps[path]
+            gap = gaps[path]
+            weight = node.get("condition_forecast", {}).get("probability")
+            row["conditional_difference"] = gap
+            # Variance of the two conditional target means under this split.
+            reduction = None
+            if estimates[path] is not None:
+                reduction = 0.0 if weight in (0, 1) else weight * (1 - weight) * gap ** 2
+            row["expected_brier_reduction"] = reduction
             stack.extend([path + ".no", path + ".yes"])
         rows.append(row)
     return {**{k: v for k, v in spec.items() if k != "nodes"}, "nodes": rows,
@@ -151,6 +158,9 @@ def render(result):
         gap = row.get("conditional_difference")
         if gap is not None:
             lines.append(f"{indent}Target forecast difference (YES minus NO): {100 * gap:+.1f} percentage points")
+        reduction = row.get("expected_brier_reduction")
+        if reduction is not None:
+            lines.append(f"{indent}Model-expected Brier reduction from observing this split: {reduction:.5f}")
     lines.append("Implied target probability: " + percent(result["probability"]))
     return "\n".join(lines)
 

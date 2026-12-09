@@ -4,6 +4,7 @@ import hashlib
 import json
 from collections import Counter
 from datetime import date, timedelta
+from itertools import combinations
 from pathlib import Path
 
 from .common import Error, digest, load, now, probability, require, time
@@ -165,6 +166,60 @@ def start_case(project, bundle, case_id, forecaster, method):
     return {**result, "case_id": case_id, "cases_sha256": digest(bundle), "limitations": bundle.get("limitations", LIMITATIONS)}
 
 
+def _paired_brier(left, right, case_ids, cases):
+    diffs = [{"case_id": cid, "event_group": cases[cid]["question"]["event_group"],
+              "difference": left[cid] - right[cid]} for cid in sorted(case_ids)]
+    return {"n": len(diffs), "by_case": diffs,
+            "mean_brier_difference": average([row["difference"] for row in diffs])}
+
+
+def compare_replay(export, pair=None):
+    """Compare complete-panel and pairwise coverage in a saved replay evaluation."""
+    require(isinstance(export, dict), "Supply a saved benchmark evaluate result.")
+    report = export.get("data", export)
+    require(isinstance(report, dict) and report.get("evaluation_kind") == "historical_replay",
+            "Supply a saved benchmark evaluate result.")
+    bundle, labels, manifest = report["cases_bundle"], report["labels_bundle"], report["bundle_manifest"]
+    require(digest(bundle) == labels["cases_sha256"] == manifest["cases_sha256"]
+            and digest(labels) == manifest["labels_sha256"], "Replay bundle hash mismatch.")
+    cases = validate_cases(bundle)
+    outcomes = {row["case_id"]: row["outcome"] for row in labels["labels"]}
+    require(outcomes.keys() == cases.keys() and len(outcomes) == len(labels["labels"]),
+            "Label/cohort membership mismatch.")
+    forecasters = report["policy"]["forecasters"]
+    scores = {name: {} for name in forecasters}
+    require(forecasters and len(scores) == len(forecasters), "Expected distinct declared forecasters.")
+    for row in report["selected"]:
+        cid, name = row["case_id"], row["forecaster"]
+        require(name in scores and cid in cases and cid not in scores[name], "Unknown or duplicate selected forecast.")
+        actual = outcomes[cid]
+        require(type(actual) is int and actual in (0, 1) and row["outcome"] == actual,
+                "Selected forecast conflicts with the frozen outcome.")
+        scores[name][cid] = (probability(row["probability"]) - actual) ** 2
+    common = set.intersection(*(set(values) for values in scores.values()))
+    pairs = combinations(forecasters, 2)
+    if pair is not None:
+        require(len(pair) == 2 and pair[0] != pair[1] and all(name in scores for name in pair),
+                "Choose two distinct forecasters declared in the evaluation.")
+        pairs = [pair]
+    comparisons = []
+    for left, right in pairs:
+        a, b = scores[left], scores[right]
+        shared = a.keys() & b.keys()
+        panel = _paired_brier(a, b, common, cases)
+        matched = _paired_brier(a, b, shared, cases)
+        panel_delta, pair_delta = panel["mean_brier_difference"], matched["mean_brier_difference"]
+        comparisons.append({"left": left, "right": right, "all_forecasters": panel, "pairwise": matched,
+                            "additional_case_ids": sorted(shared - common),
+                            "direction_reversed": (panel_delta * pair_delta < 0
+                                                   if panel_delta is not None and pair_delta is not None else None)})
+    return {"evaluation_id": report.get("evaluation_id"), "experiment": report["policy"]["experiment"],
+            "contamination_assessment": report["policy"]["contamination_assessment"], "total_cases": len(cases),
+            "available_counts": {name: len(values) for name, values in scores.items()},
+            "comparisons": comparisons,
+            "interpretation": "Differences are mean left minus right Brier loss. Pairwise cohorts can differ across pairs."}
+
+
 def evaluate_replay(store, bundle, labels, manifest, policy):
     """Score named immutable forecasts at exact simulated cutoffs; never backdate."""
     check(policy, "replay_evaluation")
@@ -227,14 +282,12 @@ def evaluate_replay(store, bundle, labels, manifest, policy):
                                "matched_n": len(matched), "matched_brier": average([r["brier"] for r in matched]),
                                "selected_run_cost_usd": sum(r["selected_run_cost_usd"] for r in own)}
         paired = []
-        by_key = {(r["case_id"], r["forecaster"]): r for r in rows}
-        for i, left in enumerate(forecasters):
-            for right in forecasters[i + 1:]:
-                diffs = [{"case_id": cid, "event_group": cases[cid]["question"]["event_group"],
-                          "difference": by_key[cid, left]["brier"] - by_key[cid, right]["brier"]} for cid in sorted(common)]
-                paired.append({"left": left, "right": right, "n": len(diffs), "by_case": diffs,
-                               "mean_brier_difference": average([r["difference"] for r in diffs]),
-                               "interpretation": "Negative favors left; no significance claim."})
+        scores = {name: {} for name in forecasters}
+        for row in rows:
+            scores[row["forecaster"]][row["case_id"]] = row["brier"]
+        for left, right in combinations(forecasters, 2):
+            paired.append({"left": left, "right": right, **_paired_brier(scores[left], scores[right], common, cases),
+                           "interpretation": "Negative favors left; no significance claim."})
         # Embed evaluation inputs: later edits to external labels cannot rewrite a saved score.
         body = {"evaluation_kind": "historical_replay", "created_at": now(), "policy": policy,
                 "cases_bundle": bundle, "labels_bundle": labels, "bundle_manifest": manifest,

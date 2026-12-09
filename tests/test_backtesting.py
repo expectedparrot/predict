@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from predict.backtesting import prepare_halawi, start_case, evaluate_replay, crowd_at
+from predict.backtesting import prepare_halawi, start_case, evaluate_replay, compare_replay, crowd_at
 from predict.common import Error, digest, now
 from predict.evaluation import evaluate
 from predict.store import Store
@@ -140,6 +140,23 @@ class BacktestingTests(unittest.TestCase):
         self.assertNotEqual(result["evaluation_id"], second["evaluation_id"])
         with self.w.store.connect() as c:
             self.assertEqual(Store.artifact(c, result["evaluation_id"])["labels_bundle"], original)
+
+    def test_compare_replay_with_incomplete_forecaster(self):
+        names = ("baseline:half", "baseline:crowd", "agent:missing")
+        report = self.score(self.policy(forecasters=names))
+        pair = compare_replay({"data": report}, names[:2])["comparisons"][0]
+        self.assertEqual(pair["all_forecasters"]["n"], 0)
+        self.assertIsNone(pair["direction_reversed"])
+        self.assertEqual(pair["pairwise"]["n"], 2)
+        expected = [row["difference"] for row in self.score()["comparisons"][0]["by_case"]]
+        self.assertEqual([row["difference"] for row in pair["pairwise"]["by_case"]], expected)
+        self.assertEqual(pair["additional_case_ids"], sorted(r["id"] for r in self.cases["cases"]))
+        self.assertEqual(len(compare_replay(report)["comparisons"]), 3)
+        with self.assertRaisesRegex(Error, "distinct forecasters"):
+            compare_replay(report, ["baseline:half", "unknown"])
+        report["selected"].append(report["selected"][0])
+        with self.assertRaisesRegex(Error, "duplicate selected forecast"):
+            compare_replay(report)
 
     def test_cli_smoke_exercises_full_workflow_and_separate_evaluator(self):
         out = self.root / "cli_project"

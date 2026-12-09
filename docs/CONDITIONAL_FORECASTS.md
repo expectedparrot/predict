@@ -35,6 +35,10 @@ To investigate local approvals specifically in the early-permission branch, regi
 
 An open input is shown as `open`. Missing estimates in a branch assigned exactly zero weight do not affect its parent's total. Run `predict condition-map show boston --json` for the branch probabilities, rationales, evidence references and signed differences. Supply `--evidence PACKET:RECORD` to attach a project finding, `--expected-revision N` to guard an edit, or `show NAME --revision N` to inspect an earlier map. Each question is pinned to its version at registration in the map.
 
+## What is the expected value of observing a split?
+
+In `condition-map show --json`, each split has an `expected_brier_reduction` in squared-probability units. If the condition has chance *w*, and the two conditional target probabilities are *a* and *b*, the model expects Brier loss to fall by *w(1 − w)(a − b)²* after learning this answer. For a nested split the calculation assumes its parent path has occurred. A certain answer yields zero if the reachable target estimate exists. Missing required inputs yield null. Compare with the reduction actually observed on held-out targets. [Two-city weather replay](../examples/conditional_weather/README.md)
+
 ## Evaluate and extend
 
 Record outcomes through the ordinary `predict resolve` workflow. Then use `predict condition-map score boston --revision N` to evaluate the judgments in a specific map revision against the latest resolutions. The condition probability receives its own binary Brier score. A target sub-forecast receives a score when its path occurred and its target resolved. The output identifies unrealized paths, missing or disputed outcomes, and forecasts recorded after an applicable deadline or outcome became known. The implied target probability is a derived number and is displayed by `show`.

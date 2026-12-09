@@ -140,6 +140,7 @@ PARAMETER_SUPPORT = obj({"input_id": TEXT, "model_input": TEXT, "value": {"type"
                          "basis": enum("measured", "calculated", "extrapolated", "assumed"),
                          "plausible_range": array({"type": ["number", "string"]}, 2),
                          "evidence_refs": REFS})
+PARAMETER_SUPPORT["properties"]["network_input"] = obj({"network": TEXT, "node": TEXT, "row": COUNT, "state": TEXT})
 LR = {"type": "number", "exclusiveMinimum": 0}
 ODDS_TERM = {"lr": LR, "lr_range": array(LR, 2),
              "direction": enum("supports", "opposes", "neutral"), "rationale": TEXT}
@@ -173,6 +174,7 @@ REVIEW = obj({"concern_resolutions": array(CONCERN_RESOLUTION), "decision": enum
              ["decision", "rationale", "objections", "evidence_refs"])
 ISSUE = obj({"stopping_reason": TEXT, "review_at": TIME,
              "triggers": array(obj({"description": TEXT, "evidence_refs": REFS, "at": TIME}, ["description", "evidence_refs"]), 1)})
+ISSUE["properties"]["network_rank"] = TEXT
 USAGE = obj({"searches": COUNT, "cost_usd": {"type": "number", "minimum": 0}, "model_calls": COUNT})
 SUBMIT = obj({"task_id": TEXT, "expected_revision": COUNT, "idempotency_key": TEXT,
               "payload": {"type": "object"}, "usage": USAGE},
@@ -397,7 +399,28 @@ WORKBENCH_REFLECTION = obj({"what_helped": TEXT, "what_did_not": TEXT, "next_met
 WORKBENCH_SUBMIT = obj({"kind": enum("initial", "plan", "checkpoint", "finish", "exposure", "reflection"),
                         "expected_revision": COUNT, "idempotency_key": TEXT, "payload": {"type": "object"}})
 
-SCHEMAS = {"question": QUESTION, "profile": PROFILE, "run": RUN, "submit": SUBMIT,
+NET_STATE = obj({"node": TEXT, "state": TEXT})
+NET_SOFT = obj({"node": TEXT, "state": TEXT, "probability": PROB})
+NET_SCENARIO = obj({"name": TEXT, "observe": array(NET_STATE), "do": array(NET_STATE),
+                    "soft": array(NET_SOFT), "note": {"type": "string"}, "target": NET_STATE,
+                    "group_by": array(TEXT), "marginals": {"type":"boolean"}},
+                   ["name", "observe", "do", "soft", "note"])
+NET_LINK = obj({"question_id": TEXT, "question_version": {"type": "integer", "minimum": 1}, "state": TEXT})
+NET_ROW = obj({"given": {"type": "object", "additionalProperties": TEXT}, "probs": array(PROB, 2),
+               "basis": array(enum("study", "judged", "solved", "guess"), 2), "reason": TEXT,
+               "source": array({"type": ["object", "null"]}, 2), "evidence_refs": REFS, "range": array(PROB, 2)},
+              ["given", "probs", "basis", "reason", "source", "evidence_refs"])
+NET_NODE = obj({"id": TEXT, "label": TEXT, "states": array(TEXT, 2), "parents": array(TEXT),
+                "links": array(NET_LINK), "rows": array(NET_ROW), "note": TEXT,
+                "resolved": obj({"state": TEXT, "resolution_id": TEXT})},
+               ["id", "label", "states", "parents", "links", "rows"])
+NETWORK = obj({"name": TEXT, "target": NET_STATE, "forecaster": TEXT, "arrows": enum("associational", "causal"),
+               "coherent_tolerance": PROB, "drift_tolerance": PROB, "revision": COUNT, "version": COUNT,
+               "saved_revision": COUNT, "nodes": array(NET_NODE, 1), "scenarios": array(NET_SCENARIO),
+               "archived": TEXT}, ["name", "target", "forecaster", "arrows", "coherent_tolerance", "drift_tolerance",
+                                   "nodes", "scenarios"])
+
+SCHEMAS = {"network": NETWORK, "question": QUESTION, "profile": PROFILE, "run": RUN, "submit": SUBMIT,
            "reference_class_search": REFERENCE_SEARCH,
            "reference_class_design": REFERENCE_CLASS_DESIGN, "reference_class_analysis": REFERENCE_CLASS_ANALYSIS,
            "model_map": MODEL_MAP, "model_challenge": MODEL_CHALLENGE,

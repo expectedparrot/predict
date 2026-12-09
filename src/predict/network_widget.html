@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>NETWORK_TITLE · Predict</title>
+  <style>
+    body {
+      font:
+        1rem/1.55 "Inter",
+        system-ui,
+        sans-serif;
+      max-width: 54rem;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      color: #172c27;
+      background: #fafcfb;
+    }
+    h1,
+    h2 {
+      line-height: 1.2;
+    }
+    [hidden] {
+      display: none;
+    }
+    fieldset {
+      border: 1px solid #acbdb5;
+      margin: 0.7rem 0;
+    }
+    label {
+      display: inline-block;
+      margin: 0.25rem 0.7rem 0.25rem 0;
+    }
+    select,
+    input {
+      font: inherit;
+      max-width: 100%;
+    }
+    output {
+      font-size: 1.8rem;
+      font-weight: 600;
+    }
+    small {
+      display: block;
+    }
+  </style>
+  <h1>NETWORK_TITLE</h1>
+  <label
+    >Target
+    <select id="target"></select></label
+  ><label
+    >Saved scenario
+    <select id="preset"></select
+  ></label>
+  <output id="answer" aria-live="polite"></output>
+  <p id="baseline"></p>
+  <p id="support"></p>
+  <div id="nodes"></div>
+  <small
+    >Computed from the recorded probability tables. Interventions assume causal arrows. Grades describe where
+    inputs came from.</small
+  >
+  <script id="model" type="application/json">
+    NETWORK_DATA
+  </script>
+  <script>
+    "use strict";
+    const net = JSON.parse(document.getElementById("model").textContent);
+    const nodes = net.nodes,
+      grades = ["study", "judged", "solved", "guess"];
+    const el = (id) => document.getElementById(id);
+    function select(label, values, parent) {
+      const holder = document.createElement("label"),
+        input = document.createElement("select");
+      input.setAttribute("aria-label", label);
+      holder.append(label + " ", input);
+      parent.append(holder);
+      values.forEach((v) => input.add(new Option(v, v)));
+      return input;
+    }
+    const index = new Map(nodes.map((n, i) => [n.id, i]));
+    const controls = nodes.map((node, i) => {
+      const box = document.createElement("fieldset"),
+        title = document.createElement("legend");
+      title.textContent = node.label;
+      box.append(title);
+      el("nodes").append(box);
+      node.states.forEach((s) => {
+        const option = new Option(node.id + " = " + s, JSON.stringify([i, s]));
+        el("target").add(option);
+      });
+      const mode = select("Setting", ["Open", "Observe", "Do", "Soft"], box);
+      const state = select("State", node.states, box);
+      const label = document.createElement("label");
+      const chance = document.createElement("input");
+      Object.assign(chance, { type: "number", min: "0", max: "1", step: "any", value: "0.5" });
+      label.append("New probability (0–1) ", chance);
+      label.hidden = true;
+      box.append(label);
+      const saved = document.createElement("small");
+      box.append(saved);
+      return { mode, state, chance, label, saved };
+    });
+    el("target").value = JSON.stringify([index.get(net.target.node), net.target.state]);
+    el("preset").add(new Option("Baseline", ""));
+    net.scenarios.forEach((s) => el("preset").add(new Option(s.name, s.name)));
+    let savedSoft = [];
+    function compute() {
+      const soft = [...savedSoft];
+      for (const [i, c] of controls.entries()) {
+        c.label.hidden = c.mode.value !== "Soft";
+        c.saved.textContent = savedSoft
+          .filter((s) => s.node === nodes[i].id)
+          .map((s) => s.state + " assigned " + (100 * s.probability).toFixed(1) + "%")
+          .join(", ");
+        if (c.mode.value === "Soft") {
+          if (!c.chance.value || !c.chance.validity.valid) {
+            el("answer").textContent = "Enter a probability between 0 and 1.";
+            el("support").textContent = el("baseline").textContent = "";
+            return;
+          }
+          soft.push({ node: nodes[i].id, state: c.state.value, probability: Number(c.chance.value) });
+        }
+      }
+      const [target, state] = JSON.parse(el("target").value);
+      const choices = [],
+        worlds = [],
+        likelihood = [],
+        quality = [],
+        hits = [],
+        softMasks = soft.map(() => []);
+      const tables = nodes.map(
+        (n) => new Map(n.rows.map((r) => [JSON.stringify(n.parents.map((p) => r.given[p])), r])),
+      );
+      function step(i, mass, grade, observed) {
+        if (i === nodes.length) {
+          worlds.push(mass);
+          likelihood.push(observed);
+          quality.push(grade);
+          hits.push(choices[target] === state);
+          soft.forEach((s, j) => softMasks[j].push(choices[index.get(s.node)] === s.state));
+          return;
+        }
+        const n = nodes[i],
+          c = controls[i],
+          row = tables[i].get(JSON.stringify(n.parents.map((p) => choices[index.get(p)])));
+        n.states.forEach((s, j) => {
+          if (n.resolved && n.resolved.state !== s) return;
+          const forced = c.mode.value === "Do",
+            fixed = c.mode.value === "Observe";
+          if (forced && c.state.value !== s) return;
+          const weight = forced ? mass : mass * row.probs[j];
+          if (!weight) return;
+          choices[i] = s;
+          step(
+            i + 1,
+            weight,
+            forced || fixed || n.resolved ? grade : Math.max(grade, grades.indexOf(row.basis[j])),
+            observed && (!fixed || c.state.value === s),
+          );
+        });
+      }
+      step(0, 1, -1, true);
+      const fail = () => {
+        el("answer").textContent = "Infeasible settings";
+        el("support").textContent = el("baseline").textContent = "";
+      };
+      const base = worlds.reduce((a, b) => a + b, 0);
+      if (!base) return fail();
+      for (let i = 0; i < worlds.length; i++) worlds[i] /= base;
+      const masses = (mask) => worlds.reduce((sum, w, i) => sum + (mask[i] ? w : 0), 0);
+      if (soft.length) {
+        let fitted = false;
+        for (let pass = 0; pass < 2000 && !fitted; pass++) {
+          for (let j = 0; j < soft.length; j++) {
+            const mask = softMasks[j],
+              a = masses(mask),
+              b = worlds.reduce((sum, w, i) => sum + (mask[i] ? 0 : w), 0),
+              p = soft[j].probability;
+            if ((!a && p) || (!b && p !== 1)) return fail();
+            for (let i = 0; i < worlds.length; i++)
+              worlds[i] *= mask[i] ? (a ? p / a : 0) : b ? (1 - p) / b : 0;
+          }
+          fitted = soft.every((s, j) => Math.abs(masses(softMasks[j]) - s.probability) < 1e-10);
+        }
+        if (!fitted) return fail();
+      }
+      const weights = [0, 0, 0, 0];
+      let total = 0,
+        hit = 0;
+      worlds.forEach((w, i) => {
+        if (likelihood[i]) {
+          total += w;
+          if (hits[i]) {
+            hit += w;
+            if (quality[i] >= 0) weights[quality[i]] += w;
+          }
+        }
+      });
+      if (!total) return fail();
+      el("answer").textContent = ((100 * hit) / total).toFixed(2) + "%";
+      const baseline = net.baseline_marginals[nodes[target].id][state];
+      const delta = 100 * (hit / total - baseline);
+      el("baseline").textContent =
+        "Baseline " +
+        (100 * baseline).toFixed(2) +
+        "% · Change " +
+        (delta >= 0 ? "+" : "") +
+        delta.toFixed(2) +
+        " percentage points";
+      el("support").textContent =
+        "Share of target probability by grade: " +
+        grades.map((g, i) => g + " " + (hit ? (100 * weights[i]) / hit : 0).toFixed(1) + "%").join(", ");
+    }
+    el("preset").onchange = () => {
+      controls.forEach((c) => (c.mode.value = "Open"));
+      const s = net.scenarios.find((x) => x.name === el("preset").value);
+      savedSoft = s ? s.soft : [];
+      const t = s?.target || net.target;
+      el("target").value = JSON.stringify([index.get(t.node), t.state]);
+      if (s)
+        for (const [key, mode] of [
+          ["observe", "Observe"],
+          ["do", "Do"],
+        ])
+          for (const e of s[key]) {
+            const c = controls[index.get(e.node)];
+            c.mode.value = mode;
+            c.state.value = e.state;
+          }
+      compute();
+    };
+    for (const [i, c] of controls.entries())
+      for (const field of [c.mode, c.state, c.chance])
+        field.onchange = () => {
+          el("preset").value = "";
+          savedSoft = savedSoft.filter((s) => s.node !== nodes[i].id);
+          compute();
+        };
+    el("target").onchange = compute;
+    compute();
+  </script>
+</html>

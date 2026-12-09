@@ -51,6 +51,8 @@ the probability, the assumption that matters most, and where you saved the repor
 
 Map an observable condition, forecast its chance, and estimate the target on each yes/no branch. Split a branch again to add detail. In the Boston example, the model gives a 57.9% chance of launch with early state permission and 27.4% without it. Weighting the branches gives 39% overall. The walkthrough shows how to enter, revise, and eventually score the sub-forecasts. [Build the condition map](docs/CONDITIONAL_FORECASTS.md)
 
+For events that share causes, use `predict net` to build a network of linked probability tables. You can ask how learning an inspection result changes a shipping forecast, compare that with waiving the inspection, and rank the questions worth researching next. Each result records how much of the estimate depends on studied, judged, solved, or guessed inputs. [Build and explore an event network](docs/EVENT_NETWORKS.md)
+
 ## Install
 
 ```bash

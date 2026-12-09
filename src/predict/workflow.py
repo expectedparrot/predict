@@ -225,10 +225,23 @@ class Workflow:
         with self.store.connect() as c:
             return self._next(c, run_id)
 
+    def archive(self, run_id, reason, expected_revision=None):
+        require(reason.strip(), "Supply an archive reason.")
+        with self.store.connect(True) as c:
+            _, state, revision = Store.run(c, run_id)
+            require(expected_revision in (None, revision), "Stale run revision.", "version_conflict")
+            require(state["pending"] and not state["forecast_id"], "Only an unfinished run can be archived.")
+            state["archived"] = {"reason": reason, "recorded_at": now()}
+            state["archived_tasks"], state["pending"] = state["pending"], []
+            c.execute("UPDATE runs SET state=?,revision=? WHERE id=?", (canonical(state), revision+1, run_id))
+            Store.event(c, "run.archive", {"run_id": run_id, **state["archived"]})
+        return {"run_id": run_id, "revision": revision+1, "disposition": "archived"}
+
     def resume(self, run_id, *, live=False, reason=None):
         """Recover an unfinished run without discarding its contract or evidence."""
         with self.store.connect(True) as c:
             run, state, revision = Store.run(c, run_id)
+            require(not state.get("archived"), "This run has been archived.")
             require(state["pending"] and not state["forecast_id"], "This run has issued; use revise for new evidence.")
             if live:
                 require(reason and reason.strip(), "Changing a cutoff policy requires --reason.")
@@ -272,6 +285,8 @@ class Workflow:
     def _next(self, c, run_id):
         """Read a task within the caller's consistent database snapshot."""
         run, state, revision = Store.run(c, run_id)
+        if state.get("archived"):
+            return {"run_id": run_id, "revision": revision, "disposition": "archived", **state["archived"]}
         if not state["pending"]:
             resolutions = self._resolutions(c, run["question_id"], run["question_version"])
             return {"disposition": "complete" if resolutions and resolutions[-1]["outcome"] != "disputed" else "waiting",
@@ -282,6 +297,20 @@ class Workflow:
             return {"disposition": "blocked", "run_id": run_id, "revision": revision,
                     "reason": "Prospective deadline passed or a resolution was recorded. Preserve this run; any hindsight work needs a separate retrospective run."}
         selected = copy.deepcopy(state["pending"][0])
+        citations = [s for s in state.get("parameter_support", []) if "network_input" in s]
+        if citations:
+            from . import network_model
+            selected["network_inputs"] = []
+            for support in citations:
+                ref = support["network_input"]
+                pinned = network_model.read(c, ref["network"])
+                current = network_model.read(c, pinned["name"])
+                selected["network_inputs"].append({**ref, "model_input": support["model_input"],
+                                                   "stale": current["revision"] != pinned["revision"]})
+        if state.get("network_dependency"):
+            from .networks import dependency_status
+            selected["network_dependency"] = dependency_status(c, state["network_dependency"])
+
         if state.get("timeline_model_id"):
             spec = timeline.read(c, state["timeline_model_id"])["specification"]
             selected["timeline_context"] = {"timeline_model_id": state["timeline_model_id"],
@@ -368,6 +397,7 @@ class Workflow:
             if run["mode"] == "prospective":
                 require(time(now()) < time(run["question"]["event_deadline"]), "Prospective forecasting deadline has passed.")
                 require(not self._resolutions(c, run["question_id"], run["question_version"]), "Question resolved while this run was active.")
+            require(not state.get("archived"), "Run has been archived.")
             require(bool(state["pending"]), "Run has already issued a forecast.")
             selected = state["pending"][0]
             require(selected["id"] == result["task_id"], "Submit the currently actionable task.", "task_conflict")
@@ -378,6 +408,10 @@ class Workflow:
                 state["information_as_of"] = run["information_as_of"]
             refs = evidence_refs(p)
             verify_refs(c, refs, run["information_as_of"])
+            for support in p.get("parameter_support", []):
+                if "network_input" in support:
+                    from .networks import pin_input
+                    pin_input(c, run, state, support)
             if run.get("method_spec"):
                 require(time(now()) < time(run["forecast_cutoff"]), "Experiment forecast cutoff passed.")
                 method = run["method_spec"]
@@ -755,6 +789,9 @@ class Workflow:
             latest = self._latest(c, run["question_id"], run["question_version"], run["forecaster"], run["mode"])
             if run.get("previous_forecast_id"):
                 require(latest and latest["id"] == run["previous_forecast_id"], "Another revision has issued; start from the latest forecast.", "version_conflict")
+            if "network_rank" in p:
+                from .networks import issue_ranking
+                ranking_id = issue_ranking(c, run, state, p["network_rank"])
             packets = sorted({r["packet_id"] for r in state["evidence_refs"]})
             ids = list(dict.fromkeys(state["artifact_ids"] + packets))
             manifest = {id: digest(Store.artifact(c, id)) for id in ids}
@@ -793,6 +830,8 @@ class Workflow:
                 for fid in (comparison["antecedent_forecast"], comparison["consequent_forecast"]):
                     if fid != "pending":
                         manifest[fid] = digest(Store.artifact(c, fid))
+            if "network_rank" in p:
+                forecast["network_rank_id"] = ranking_id
             forecast["manifest_sha256"] = digest(manifest)
             state["forecast_id"] = Store.put(c, "forecast", forecast, run["id"])
             return {"forecast_id": state["forecast_id"], "probability": state["probability"]}
@@ -876,7 +915,7 @@ class Workflow:
         with self.store.connect() as c:
             return {"project": dict(c.execute("SELECT key,value FROM meta").fetchall()),
                     "questions": [{"id": r["id"], "version": r["version"], "specification": json.loads(r["body"])} for r in c.execute("SELECT * FROM questions ORDER BY id,version")],
-                    "runs": [{"run": Store.run(c, r["id"])[0], "revision": r["revision"], "pending_tasks": len(json.loads(r["state"])["pending"]), "forecast_id": json.loads(r["state"])["forecast_id"]} for r in c.execute("SELECT * FROM runs ORDER BY rowid")],
+                    "runs": [{"run": Store.run(c, r["id"])[0], "revision": r["revision"], "pending_tasks": len(json.loads(r["state"])["pending"]), "archived": json.loads(r["state"]).get("archived"), "forecast_id": json.loads(r["state"])["forecast_id"]} for r in c.execute("SELECT * FROM runs ORDER BY rowid")],
                     "forecast_count": len(Store.all(c, "forecast")), "due": self._monitor(c)}
 
     def doctor(self):

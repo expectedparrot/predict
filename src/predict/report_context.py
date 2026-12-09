@@ -83,10 +83,14 @@ def snapshot(store, *, question_id=None, run_id=None, case_id=None):
                        and r["question_version"] == run["question_version"]]
         ids.extend(r["id"] for r in resolutions)
         records = _records(c, ids)
+        network = {}
+        if c.execute("SELECT 1 FROM artifacts WHERE kind='network_save' LIMIT 1").fetchone():
+            from .networks import report_material
+            network = {"network": report_material(c, run, state)}
         return {"kind": "run", "selection": {"run_id": run_id, "question_id": run["question_id"],
                                              "question_version": run["question_version"], "revision": revision},
                 "current_task_ids": [r[0] for r in c.execute("SELECT id FROM artifacts WHERE run_id=? AND kind='task_result' ORDER BY id", (run_id,))],
-                "run": run, "state": state, "artifacts": records, "resolutions": resolutions}
+                "run": run, "state": state, "artifacts": records, "resolutions": resolutions, **network}
 
 
 def _prediction(forecast, id):
@@ -218,6 +222,8 @@ def bounded_material(material, omissions):
 def export(store, *, output=None, question_id=None, run_id=None, case_id=None):
     raw = snapshot(store, question_id=question_id, run_id=run_id, case_id=case_id)
     material, blockers = _run_material(raw) if raw["kind"] == "run" else _case_material(raw)
+    if raw.get("network"):
+        material["network"] = raw["network"]
     full = {"schema_version": "vorhersage.report_material.v1", "snapshot": raw, "material": material}
     sha = digest(full)
     omissions = []

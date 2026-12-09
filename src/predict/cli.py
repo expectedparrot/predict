@@ -26,7 +26,7 @@ from .reference import add as add_reference, query as query_reference
 from . import experiments, sessions, session_runtime, session_studies, session_reports
 from . import market_data, workbench, reports, report_context, setup, study, study_text
 from . import research as web_research
-from . import condition_maps, report_check
+from . import condition_maps, report_check, network_cli
 
 GUIDE = """Predict records research, computes declared models, and preserves issued forecasts and their revisions. You collect evidence and judge the inputs.
 For one question, use start TEXT --project FOLDER. This saves an undefined question, without inventing a probability.
@@ -79,6 +79,7 @@ Declare research_status at run start; an after-research judgment is not a pre-re
 Use research capture and packet audit to preserve provenance and source relationships.
 Use research search QUERY --provider exa|firecrawl and research fetch URL --provider firecrawl|exa for explicit web requests. Set EXA_API_KEY or FIRECRAWL_API_KEY in the environment. Each call saves a retrieval; research list/show reads it offline. Use research capture --retrieval ID --from findings.json to attach your findings to saved source IDs. Searches count as research; report their usage when submitting a task.
 To map a target, identify earlier observable events that would materially change its probability. Give each its own resolution rule and deadline with question add. Estimate both branches using the full path and record evidence or a reason for each estimate.
+Use net new NAME --target QUESTION_ID for linked discrete events. Add nodes and tables, check and save NAME@VERSION. Use net query with --observe, --do, or --soft, and net rank, support, and next to identify influential weak inputs. Run schema network for the portable document.
 Use condition-map new NAME TARGET, split NAME PATH QUESTION, and forecast NAME PATH PROBABILITY --reason TEXT to map observable conditions and forecast each branch. Show the tree with condition-map show NAME and evaluate recorded sub-forecasts with condition-map score NAME.
 Use scenario for optional mixtures/sensitivity, relation for implications, coherence to audit.
 Use odds-ledger for declared likelihood ratios and export-widget FORECAST_ID for an offline interactive audit.
@@ -213,9 +214,10 @@ def parser():
         commands.add_parser(name)
     scenario = commands.add_parser("scenario")
     scenario.add_argument("--from", dest="input", required=True)
+    network_cli.add_commands(commands)
     maps = commands.add_parser("condition-map", help="Map conditional questions and forecast their branches")
     actions = maps.add_subparsers(dest="action", required=True)
-    for action in ("new", "split", "forecast", "show", "score"):
+    for action in ("new", "split", "forecast", "show", "score", "archive"):
         ap = actions.add_parser(action)
         ap.add_argument("name", help="Map name in this project")
         if action == "new":
@@ -226,6 +228,9 @@ def parser():
             ap.add_argument("--expected-revision", type=int)
         if action == "split":
             ap.add_argument("question", help="Registered binary condition question ID")
+        if action == "archive":
+            ap.add_argument("--reason", required=True)
+            ap.add_argument("--expected-revision", type=int)
         if action == "forecast":
             ap.add_argument("probability", type=timeline_plan.probability_input)
             ap.add_argument("--reason", required=True)
@@ -244,7 +249,8 @@ def parser():
     add.add_argument("--observed-at", help="Historical observation date; capture/retrieval time is always recorded now")
     add.add_argument("--inference-rationale", help="Required for inference: explain the step from source passage to this claim")
     widget = commands.add_parser("export-widget")
-    widget.add_argument("id")
+    widget.add_argument("id", nargs="?")
+    widget.add_argument("--network", help="Export a saved event network, NAME@VERSION")
     widget.add_argument("--output", type=Path)
     tl = commands.add_parser("timeline")
     sub = tl.add_subparsers(dest="action", required=True)
@@ -436,7 +442,7 @@ def parser():
     for name, actions in (("profile", ["add", "list"]), ("question", ["add", "revise", "list"]),
                           ("method", ["add", "show", "list"]), ("arm", ["add", "show", "list"]), ("condition", ["add", "show", "list"]),
                           ("session_aggregation", ["show", "list"]),
-                          ("run", ["start", "list"]), ("packet", ["import", "show", "list", "audit"]),
+                          ("run", ["start", "list", "archive"]), ("packet", ["import", "show", "list", "audit"]),
                           ("forecast", ["show", "list"]), ("evaluation", ["show", "list"]),
                           ("replay_evaluation", ["show", "list"])):
         group = commands.add_parser(name)
@@ -445,6 +451,10 @@ def parser():
             ap = sub.add_parser(action)
             if name == "question" and action == "add":
                 question_options(ap)
+            elif name == "run" and action == "archive":
+                ap.add_argument("id")
+                ap.add_argument("--reason", required=True)
+                ap.add_argument("--expected-revision", type=int)
             elif name == "run" and action == "start":
                 run_options(ap)
             elif action in ("add", "revise", "start", "import"):
@@ -581,7 +591,7 @@ def dispatch(args):
                                               inference_rationale=args.inference_rationale,
                                               observed_at=setup.timestamp(args.observed_at) if args.observed_at else None))
     if command == "version":
-        return {"version": __version__, "schema_version": "1", "runtime_dependencies": []}
+        return {"version": __version__, "schema_version": "1", "runtime_dependencies": ["flyvbjerg", "numpy", "scipy"]}
     if command == "guide":
         return {"guide": GUIDE, "schemas": list(SCHEMAS), "command_help": "Use --help on any command.",
                 "workflow": ["question add", "run start", "next", "submit", "monitor", "resolve", "evaluate"]}
@@ -608,7 +618,12 @@ def dispatch(args):
             return workbench.report(s, args.id, args.output, args.format, args.attachment, args.narrative)
         if args.action == "reveal":
             return workbench.reveal(s, args.id, args.vault, load(args.snapshot) if args.snapshot else None, args.skip_refresh)
+    if command == "net":
+        from . import networks
+        return networks.execute(w, args, evidence_references)
     if command == "condition-map":
+        if args.action == "archive":
+            return condition_maps.archive(s, args.name, args.reason, args.expected_revision)
         if args.action == "new":
             return condition_maps.create(s, args.name, args.target, args.forecaster)
         if args.action == "split":
@@ -624,6 +639,12 @@ def dispatch(args):
     if command == "odds-ledger":
         return calculate_odds(load(args.input))
     if command == "export-widget":
+        require(bool(args.id) != bool(args.network), "Select a forecast ID or --network NAME@VERSION.")
+        if args.network:
+            from . import networks
+            args.name, args.net_action = args.network, "export-widget"
+            args.output = args.output or Path(args.network+".html")
+            return networks.execute(w, args, evidence_references)
         return export_widget(s, args.id, args.output or Path(args.id + ".html"))
     if command == "timeline":
         working_file = args.action in ("show", "gaps", "analyze") and args.id.endswith(".toml")
@@ -832,6 +853,8 @@ def dispatch(args):
             return w.question(setup.question_input(args))
         return w.question(load(args.input), args.expected_version)
     if command == "run":
+        if args.action == "archive":
+            return w.archive(args.id, args.reason, args.expected_revision)
         return w.start(setup.run_input(args, w)) if args.action == "start" else w.status()["runs"]
     if command == "packet" and args.action == "import":
         return w.import_packet(load(args.input))
@@ -918,6 +941,9 @@ def main(argv=None):
                 pass
             return
         data = dispatch(args)
+        if args.command == "net" and args.format == "text" and not args.json:
+            print(network_cli.render(data))
+            return
         if args.command == "condition-map" and args.action != "score" and not args.json:
             print(condition_maps.render(data))
             return
@@ -949,14 +975,14 @@ def main(argv=None):
                 print(f"- {f['issued_at']}: **{f['probability']:.2%}**, {f['forecaster']} ({f['mode']}); `{f['id']}`")
             print("\nResolutions: " + json.dumps(data["resolutions"]))
             return
-        actions = []
+        actions = data.pop("next_actions", []) if args.command == "net" else []
         if args.command == "init" and data.get("question_id"):
             actions.append({"argv": ["predict", "--project", data["project"], "run", "start", data["question_id"]],
                             "mutates": True, "network": False})
         if isinstance(data, dict) and data.get("run_id") and (args.command in ("submit", "run")
                 or (args.command == "benchmark" and args.action == "start")):
             actions.append({"argv": ["predict", "--project", str(args.project.resolve()), "next", "--run", data["run_id"]], "mutates": False, "network": False})
-        print(json.dumps({"schema_version": "1", "status": "ok", "command": args.command,
+        print(json.dumps({"schema_version": "1", "status": "ok", "command": ("net " + args.net_action if args.command == "net" else args.command),
                           "data": data, "warnings": data.get("warnings", []) if isinstance(data, dict) else [], "errors": [], "next_actions": actions}, indent=2, allow_nan=False))
     except (Error, OSError, ValueError, KeyError, TypeError, sqlite3.Error, subprocess.SubprocessError) as exc:
         if args is not None and human_output(args):

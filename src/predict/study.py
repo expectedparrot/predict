@@ -99,44 +99,50 @@ def revise(workflow, *, reason, refs=(), expected_forecast=None):
     with store.connect(True) as c:
         brief(c)
         linked = active_binding(c)
-        old_run, old_state, _ = Store.run(c, linked["run_id"])
-        request = {"reason": reason, "evidence_refs": list(refs)}
-        if not old_state["forecast_id"]:
-            require(linked.get("revision_request") == request and
-                    (expected_forecast is None or old_run.get("previous_forecast_id") == expected_forecast),
-                    "Finish the active research/revision before starting another revision.")
-        else:
-            previous = old_state["forecast_id"]
-            require(expected_forecast is None or previous == expected_forecast, "The issued forecast changed; inspect show before revising.")
-            cutoff = now()
-            verify_refs(c, refs, cutoff, context="new revision cutoff")
-            spec = {k: old_run[k] for k in ("question_id", "question_version", "forecaster", "method", "mode", "max_searches", "max_extra_tasks")}
-            spec.update(information_as_of=cutoff, previous_forecast_id=previous,
-                        research_status="in_progress", research_contract=old_run.get("research_contract", "structured_v2"),
-                        research_effort=old_run.get("research_effort", "standard"),
-                        reference_policy=old_run.get("reference_policy", "legacy"),
-                        workflow=old_run.get("workflow", "standard"))
-            started = workflow._start(c, spec)
-            run_id = started["run_id"]
-            _, state, _ = Store.run(c, run_id)
-            if spec["workflow"] == "standard":
-                state["pending"] = [t for t in state["pending"] if t["kind"] in ("intake", "assessment", "review", "issue")]
-                state["coverage"] = copy.deepcopy(old_state["coverage"])
-            state["model_map"] = copy.deepcopy(old_state.get("model_map"))
-            for key in ("reference_class", "reference_class_design", "reference_classes", "reference_searches",
-                        "reference_class_analysis", "reference_analysis_history"):
-                if key in old_state:
-                    state[key] = copy.deepcopy(old_state[key])
-            state["evidence_refs"] = list({canonical(r): r for r in old_state["evidence_refs"] + list(refs)}.values())
-            state["prior_record"] = {"timing": "not_applicable", "qualification": "Revision of an issued forecast; new evidence is not a pre-research prior."}
-            state["artifact_ids"] = list(dict.fromkeys(state["artifact_ids"] + old_state["artifact_ids"]))
-            record = {**linked, "run_id": run_id, "previous_forecast_id": previous,
-                      "revision_request": request, "created_at": cutoff}
-            binding_id = Store.put(c, "study_revision_binding", record, run_id=run_id)
-            state["artifact_ids"].append(binding_id)
-            c.execute("UPDATE runs SET state=? WHERE id=?", (canonical(state), run_id))
-            Store.event(c, "study.revise", record)
+        revise_in(c, workflow, linked, reason, refs, expected_forecast)
     return show(store)
+
+
+def revise_in(c, workflow, linked, reason, refs, expected_forecast, *, bind=True):
+    old_run, old_state, _ = Store.run(c, linked["run_id"])
+    request = {"reason": reason, "evidence_refs": list(refs)}
+    if not old_state["forecast_id"]:
+        require(linked.get("revision_request") == request and
+                (expected_forecast is None or old_run.get("previous_forecast_id") == expected_forecast),
+                "Finish the active research/revision before starting another revision.")
+    else:
+        previous = old_state["forecast_id"]
+        require(expected_forecast is None or previous == expected_forecast, "The issued forecast changed; inspect show before revising.")
+        cutoff = now()
+        verify_refs(c, refs, cutoff, context="new revision cutoff")
+        spec = {k: old_run[k] for k in ("question_id", "question_version", "forecaster", "method", "mode", "max_searches", "max_extra_tasks")}
+        spec.update(information_as_of=cutoff, previous_forecast_id=previous,
+                    research_status="in_progress", research_contract=old_run.get("research_contract", "structured_v2"),
+                    research_effort=old_run.get("research_effort", "standard"),
+                    reference_policy=old_run.get("reference_policy", "legacy"),
+                    workflow=old_run.get("workflow", "standard"))
+        started = workflow._start(c, spec)
+        run_id = started["run_id"]
+        _, state, _ = Store.run(c, run_id)
+        if spec["workflow"] == "standard":
+            state["pending"] = [t for t in state["pending"] if t["kind"] in ("intake", "assessment", "review", "issue")]
+            state["coverage"] = copy.deepcopy(old_state["coverage"])
+        state["model_map"] = copy.deepcopy(old_state.get("model_map"))
+        for key in ("reference_class", "reference_class_design", "reference_classes", "reference_searches",
+                    "reference_class_analysis", "reference_analysis_history"):
+            if key in old_state:
+                state[key] = copy.deepcopy(old_state[key])
+        state["evidence_refs"] = list({canonical(r): r for r in old_state["evidence_refs"] + list(refs)}.values())
+        state["prior_record"] = {"timing": "not_applicable", "qualification": "Revision of an issued forecast; new evidence is not a pre-research prior."}
+        state["artifact_ids"] = list(dict.fromkeys(state["artifact_ids"] + old_state["artifact_ids"]))
+        record = {**linked, "run_id": run_id, "previous_forecast_id": previous,
+                  "revision_request": request, "created_at": cutoff}
+        kind = "study_revision_binding" if bind else "portfolio_revision"
+        binding_id = Store.put(c, kind, record, run_id=run_id)
+        state["artifact_ids"].append(binding_id)
+        c.execute("UPDATE runs SET state=? WHERE id=?", (canonical(state), run_id))
+        Store.event(c, "study.revise", record)
+    return record["run_id"] if old_state["forecast_id"] else linked["run_id"]
 
 
 def next_task(workflow, output=None, run_id=None):

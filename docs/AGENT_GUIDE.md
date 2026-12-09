@@ -10,6 +10,10 @@ driving agent searches, interprets evidence and supplies probability judgments.
 The package stores state, validates tasks, performs declared calculations,
 preserves forecasts, tracks review work, and evaluates resolved predictions.
 
+## Event networks
+
+Use `predict net` for a target with shared causes or multi-state conditions. Build tables, save a version, then query what learning or forcing a state would imply. Use `rank` and `support` to decide what to study next. A saved scenario can be attached to a revision with supporting evidence. [Commands and worked example](EVENT_NETWORKS.md)
+
 ## Start and resume
 
 For one question, use the [single-question interface](SINGLE_QUESTION.md):

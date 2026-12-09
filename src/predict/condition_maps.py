@@ -44,6 +44,7 @@ def create(store, name, target, forecaster="user"):
 def _editable(c, name, path, expected_revision):
     spec = _snapshot(c, name)
     require(expected_revision in (None, spec["revision"]), "Stale map revision.", "version_conflict")
+    require(not spec.get("archived"), "Condition map has been archived.")
     require(path in spec["nodes"], "Unknown branch path: " + path)
     return spec
 
@@ -52,6 +53,15 @@ def _parents(path):
     while "." in path:
         path, answer = path.rsplit(".", 1)
         yield path, answer
+
+
+def archive(store, name, reason, expected_revision=None):
+    require(reason.strip(), "Supply an archive reason.")
+    with store.connect(True) as c:
+        spec = _editable(c, name, "root", expected_revision)
+        spec["archived"] = reason
+        _save(c, spec)
+    return analyze(spec)
 
 
 def split(store, name, path, question, expected_revision=None):
@@ -128,6 +138,8 @@ def render(result):
         return "open" if value is None else f"{value:.1%}"
 
     lines = [result["target"]["text"], f"Map {result['name']} (revision {result['revision']})"]
+    if result.get("archived"):
+        lines.append("Archived: " + result["archived"])
     for row in result["nodes"]:
         path = row["path"]
         question = row.get("condition", result["target"])["text"]

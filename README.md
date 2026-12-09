@@ -28,20 +28,22 @@ Open Codex, Claude Code, or another coding agent with terminal access in the fol
 ### Copy and paste into an agent
 
 ```text
-Use Predict to help me make a forecast. Run `predict skills show predict-forecast --human`
-and follow the bundled workflow. If Predict is missing, install it with
+Use Predict to help me make a forecast. Run `predict skills show predict-forecast`
+and follow the instructions in `data.content`. If Predict is missing, install it with
 uv tool install "predict @ git+https://github.com/expectedparrot/predict.git@main"
 and run the skill command. Ask me what I want to forecast.
 ```
 
-The installed CLI includes skills for forecasting, condition maps, and event networks. Agents can discover and read them offline from any folder. To make them available for automatic discovery in a Codex project, run the install command from that project's root. For Claude Code, use `.claude/skills` as the target.
+The installed CLI includes skills for forecasting, condition maps, and event networks. Agents can read them offline from any folder. If the task calls for a different skill, search by topic and follow the matching `data.results[].show_command`. Use `list --routing` to get commands for individual references. To make them available for automatic discovery in a Codex project, run the install command from that project's root. For Claude Code, use `.claude/skills` as the target.
 
 ```bash
-predict skills list --human
+predict skills list --routing
 predict skills search disagreement
-predict skills show predict-event-network --human
+predict skills show predict-event-network
 predict skills install --target .agents/skills
 ```
+
+Agents starting in EDSL can use `ep skills search "conditional forecasting"` and follow Predict's `guide_command` in `data.packages` when their EDSL catalog includes Predict. After installation, `predict guide` returns a `show_command` for the forecasting skill.
 
 Use `--skill predict-event-network` with `install` to copy just that bundle and its worked example. Rerun the install command after upgrading Predict to refresh the copies.
 

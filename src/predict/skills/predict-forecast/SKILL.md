@@ -11,4 +11,4 @@ For an existing study, run `predict show --project FOLDER --json` first. For a n
 2. Submit the answer with `predict submit --project FOLDER --task task.json --answer answer.json`. Read the next task and continue through issuance. On returning to an unfinished study, use `predict resume --project FOLDER`.
 3. Export `predict report context --project FOLDER --output context.json`. Use the issued probability, evidence, contrary case, and sensitivity results to explain what would change the forecast. Check completion status before calling a forecast issued.
 
-For a split such as “what if permission arrives early?”, run `predict skills show predict-condition-map --human`. For shared causes, observations, or comparing two forecasters' assumptions, run `predict skills show predict-event-network --human`. Use `predict guide` for the full installed workflow.
+For a split such as “what if permission arrives early?”, run `predict skills show predict-condition-map`. For shared causes, observations, or comparing two forecasters' assumptions, run `predict skills show predict-event-network`. Use `predict guide` for the full installed workflow.

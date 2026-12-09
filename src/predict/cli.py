@@ -29,7 +29,7 @@ from . import research as web_research
 from . import condition_maps, report_check, network_cli, skill_cli
 
 GUIDE = """Predict records research, computes declared models, and preserves issued forecasts and their revisions. You collect evidence and judge the inputs.
-Discover bundled agent workflows with predict skills list. Read a workflow with predict skills show NAME --human.
+Discover bundled agent workflows with predict skills list. Read a workflow with predict skills show NAME.
 Use net disagree LEFT RIGHT to rank shared observations by the gap between conditional forecasts.
 For one question, use start TEXT --project FOLDER. This saves an undefined question, without inventing a probability.
 Supply --deadline TIME --yes CRITERIA --source SOURCE to start research immediately, or record them later with define --project FOLDER.
@@ -598,7 +598,7 @@ def dispatch(args):
     if command == "version":
         return {"version": __version__, "schema_version": "1", "runtime_dependencies": ["flyvbjerg", "numpy", "scipy"]}
     if command == "guide":
-        return {"guide": GUIDE, "schemas": list(SCHEMAS), "command_help": "Use --help on any command.",
+        return {"guide": GUIDE, "show_command": "predict skills show predict-forecast", "schemas": list(SCHEMAS), "command_help": "Use --help on any command.",
                 "workflow": ["question add", "run start", "next", "submit", "monitor", "resolve", "evaluate"]}
     if command == "schema":
         return {"$schema": "https://json-schema.org/draft/2020-12/schema", **SCHEMAS[args.name]} if args.name else {"schemas": list(SCHEMAS)}

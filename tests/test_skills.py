@@ -1,4 +1,5 @@
 import json
+import shlex
 
 import pytest
 
@@ -49,3 +50,26 @@ def test_discover_read_and_install_skills(tmp_path, monkeypatch, capsys):
         main(["skills", "guide", name, "--human"])
         assert capsys.readouterr().out.strip() == bundle.strip()
     assert not (tmp_path / ".vorhersage").exists()
+
+
+def test_follow_agent_commands_from_json(capsys):
+    def run(command):
+        executable, *args = shlex.split(command)
+        assert executable == "predict"
+        main(args)
+        response = json.loads(capsys.readouterr().out)
+        assert response["status"] == "ok"
+        return response["data"]
+
+    skill = run(run("predict guide")["show_command"])
+    assert skill["name"] == "predict-forecast" and skill["content"]
+    result = run("predict skills search disagreement")["results"][0]
+    network = run(result["show_command"])
+    routes = run("predict skills list --routing")["results"]
+    route = next(row for row in routes if row["name"] == network["name"])
+    assert route["reference_commands"] == network["reference_commands"]
+    assert network["reference_commands"]
+    for path, command in route["reference_commands"].items():
+        assert run(command)["content"] == network["references"][path]
+    entry = run(result["show_command"] + " --reference SKILL.md")
+    assert entry["content"] == network["content"]

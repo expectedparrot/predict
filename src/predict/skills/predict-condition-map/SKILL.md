@@ -18,4 +18,4 @@ predict condition-map show launch-map --json
 
 At a split, estimate the condition given the path so far. At a leaf, estimate the target given every answer on the path. The illustrative inputs imply 39% overall. Split a leaf again to model a further condition on that path. Include `--evidence PACKET:RECORD` when an estimate uses a captured finding.
 
-After outcomes are recorded, run `predict condition-map score launch-map --revision N` on the forecast revision you want to evaluate. To compare two maps before resolution, import each with `predict net import NAME --from-condition-map MAP`, then follow `predict skills show predict-event-network --human`.
+After outcomes are recorded, run `predict condition-map score launch-map --revision N` on the forecast revision you want to evaluate. To compare two maps before resolution, import each with `predict net import NAME --from-condition-map MAP`, then follow `predict skills show predict-event-network`.

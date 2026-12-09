@@ -87,7 +87,7 @@ Run `predict net disagree FIRST@1 SECOND@1 --format text` on two networks for th
 
 Each ranked question has a state linked to the same question ID and version in both models. YES means that state occurred. NO combines all its alternative states, including for categorical nodes. The command uses observational conditioning in both models. It skips unlinked nodes, one-sided links, and target or resolved nodes. A zero-probability answer has an undefined conditional forecast in that model.
 
-The ranking uses the largest absolute gap after an answer possible under both models. The JSON also gives the starting gap, the change from that gap, the probability of each answer under each model, and the expected gap weighted by the average of their answer probabilities. The expected gap is undefined if a positive-weight answer has an undefined forecast. For a replay of two independently elicited forecasts where one answer takes a 6-point gap to 15 points, run `predict skills show predict-event-network --reference references/compare-cpi.md --human`.
+The ranking uses the largest absolute gap after an answer possible under both models. The JSON also gives the starting gap, the change from that gap, the probability of each answer under each model, and the expected gap weighted by the average of their answer probabilities. The expected gap is undefined if a positive-weight answer has an undefined forecast. For a replay of two independently elicited forecasts where one answer takes a 6-point gap to 15 points, run `predict skills show predict-event-network --reference references/compare-cpi.md`.
 
 ## Versions and integration
 

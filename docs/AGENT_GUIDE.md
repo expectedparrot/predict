@@ -1,6 +1,6 @@
 # Operating Predict
 
-Run `predict skills list --human` to discover the forecasting skills bundled with your installation. Start a study with the guidance in `predict skills show predict-forecast --human`. For conditional sub-forecasts or disagreements between models, use `predict skills show predict-condition-map --human` or `predict skills show predict-event-network --human`. To install those bundles for discovery in a Codex project, run `predict skills install --target .agents/skills` from its root.
+Run `predict skills search "forecast"` to discover skills in your installed version. Follow a matching `data.results[].show_command` and read `data.content`. Run `predict skills list --routing` for commands that retrieve individual references. Start a study with the guidance in `predict skills show predict-forecast`. For conditional sub-forecasts or disagreements between models, use `predict skills show predict-condition-map` or `predict skills show predict-event-network`. To install those bundles for discovery in a Codex project, run `predict skills install --target .agents/skills` from its root.
 
 For research capture, provenance audits, optional scenario mixtures, reference-case
 queries, related-question checks, and executable monitoring, see

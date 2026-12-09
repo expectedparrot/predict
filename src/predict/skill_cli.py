@@ -18,7 +18,13 @@ def add_commands(commands):
     for verb in ("list", "search", "show", "guide", "install"):
         parser = actions.add_parser(verb)
         parser.add_argument("--human", action="store_true", help="Print plain text")
-        if verb in ("show", "guide"):
+        if verb == "list":
+            parser.add_argument(
+                "--routing",
+                action="store_true",
+                help="Include commands to read individual references",
+            )
+        elif verb in ("show", "guide"):
             parser.add_argument("name")
             if verb == "show":
                 parser.add_argument(
@@ -101,6 +107,13 @@ def _install(target, names, catalog):
     return {"target": str(target), "installed": installed}
 
 
+def _reference_commands(item):
+    return {
+        path: f"predict skills show {item['name']} --reference {path}"
+        for path in item["references"]
+    }
+
+
 def execute(args):
     catalog = _catalog()
     if args.action in ("guide", "show"):
@@ -110,6 +123,12 @@ def execute(args):
         item = catalog[args.name]
         if args.action == "guide":
             return {key: item[key] for key in ("name", "description", "content")}
+        if args.reference == "SKILL.md":
+            return {
+                "name": args.name,
+                "path": args.reference,
+                "content": item["content"],
+            }
         if args.reference:
             require(
                 args.reference in item["references"],
@@ -120,7 +139,7 @@ def execute(args):
                 "path": args.reference,
                 "content": item["references"][args.reference],
             }
-        return item
+        return {**item, "reference_commands": _reference_commands(item)}
     if args.action == "install":
         return _install(
             args.target, list(dict.fromkeys(args.skill or catalog)), catalog
@@ -134,13 +153,14 @@ def execute(args):
             [item["content"], *item["references"].values()]
         ).casefold()
         if all(term in searchable for term in terms):
-            matches.append(
-                {
-                    "name": item["name"],
-                    "description": item["description"],
-                    "show_command": "predict skills show " + item["name"],
-                }
-            )
+            match = {
+                "name": item["name"],
+                "description": item["description"],
+                "show_command": "predict skills show " + item["name"],
+            }
+            if getattr(args, "routing", False):
+                match["reference_commands"] = _reference_commands(item)
+            matches.append(match)
     return {"results": matches}
 
 
@@ -150,7 +170,10 @@ def render(data):
         return "\n\n".join(section.rstrip() for section in sections)
     if "installed" in data:
         return "\n".join(data["installed"])
-    return (
-        "\n".join(f"{row['name']}  {row['description']}" for row in data["results"])
-        or "No matching skills."
-    )
+    lines = []
+    for row in data["results"]:
+        lines.append(f"{row['name']}  {row['description']}")
+        lines.extend(
+            f"  {command}" for command in row.get("reference_commands", {}).values()
+        )
+    return "\n".join(lines) or "No matching skills."

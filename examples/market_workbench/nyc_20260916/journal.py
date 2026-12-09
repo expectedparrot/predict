@@ -10,7 +10,7 @@ CASE = "workbench_306959beccd8453c97fb"
 
 
 def cli(*args):
-    run = subprocess.run([sys.executable, "-m", "vorhersage", "--project", str(PROJECT), *map(str, args)],
+    run = subprocess.run([sys.executable, "-m", "predict", "--project", str(PROJECT), *map(str, args)],
                          capture_output=True, text=True, check=True)
     return json.loads(run.stdout)["data"]
 

@@ -3,10 +3,10 @@ import copy
 
 import pytest
 
-from vorhersage import evidence, reference, study
-from vorhersage.common import Error, now
-from vorhersage.store import Store
-from vorhersage.workflow import Workflow
+from predict import evidence, reference, study
+from predict.common import Error, now
+from predict.store import Store
+from predict.workflow import Workflow
 from test_workflow import packet, question, stamp
 from test_study import challenge, intake, model_map, study_payload, support
 

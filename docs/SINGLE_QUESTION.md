@@ -8,14 +8,14 @@ forecast. No model or research service is called automatically.
 ## Start with a question
 
 ```bash
-vorhersage start "Will our app launch before January 1, 2030?" --project launch
+predict start "Will our app launch before January 1, 2030?" --project launch
 ```
 
 This saves your question and asks you to define the deadline, success criteria,
 and outcome sources. It assigns no probability. Record those choices with:
 
 ```bash
-vorhersage define --project launch \
+predict define --project launch \
   --deadline "2030-01-01T00:00:00Z" \
   --yes "Customers can sign up and use the public release before the deadline." \
   --source "Our public release log" \
@@ -26,7 +26,7 @@ If you already have that definition, supply the same options directly to `start`
 in a fresh folder:
 
 ```bash
-vorhersage start "Will our app launch before January 1, 2030?" \
+predict start "Will our app launch before January 1, 2030?" \
   --project another-launch \
   --deadline "2030-01-01T00:00:00Z" \
   --yes "Customers can sign up and use the public release before the deadline." \
@@ -53,7 +53,7 @@ These settings belong on the command supplying the complete definition.
 ## Inspect progress
 
 ```bash
-vorhersage show --project launch
+predict show --project launch
 ```
 
 The readable view includes the event definition, current estimate, research
@@ -69,7 +69,7 @@ update triggers.
 Export the task and its answer template:
 
 ```bash
-vorhersage next --project launch --output first-task.json
+predict next --project launch --output first-task.json
 ```
 
 Open `first-task.json`. It contains:
@@ -101,8 +101,8 @@ payload as `intake.json`:
 Submit the answer against the exported task. The package retains its identifiers:
 
 ```bash
-vorhersage submit --project launch --task first-task.json --answer intake.json
-vorhersage next --project launch --output second-task.json
+predict submit --project launch --task first-task.json --answer intake.json
+predict next --project launch --output second-task.json
 ```
 
 The next task asks you to obtain that answer. Routes are `ask_user`, `search`,
@@ -140,7 +140,7 @@ and issuance. A research answer must cite saved evidence or explain an unknown.
 Capture a finding without constructing a packet. For a fictional owner answer:
 
 ```bash
-vorhersage evidence add "The release owner reports that QA passed." --project launch \
+predict evidence add "The release owner reports that QA passed." --project launch \
   --url "urn:interview:release-owner" --title "Release owner answer" \
   --excerpt "QA passed today; public signup is still being prepared." \
   --claim-type observation
@@ -207,14 +207,14 @@ ep results export intake-responses.json --format json --output intake-answers.js
 ```
 
 Preserve the original responses and their timestamps. Capture each relevant
-answer with `vorhersage evidence add --claim-type observation`, attributing the
+answer with `predict evidence add --claim-type observation`, attributing the
 claim to the user and citing the survey and question. For example, record “The
 owner reports that QA passed,” then separately explain what that implies for
 launch timing. A user answer may narrow uncertainty without establishing a
 probability or a population base rate.
 
 Use the returned evidence references to answer the corresponding inquiry tasks.
-For an already issued forecast, start `vorhersage revise` with those references,
+For an already issued forecast, start `predict revise` with those references,
 update the affected scenario assumptions and `parameter_support`, and complete
 assessment, review, and issuance before regenerating the report. Explain which
 answers changed which inputs, what remains uncertain, and whether the forecast
@@ -244,7 +244,7 @@ each supplied input. A judgment assessment might include this record:
 This is an illustrative assumption, not a researched estimate. `input_id` links
 to intake; `model_input` identifies the actual number in the model. A scenario
 mixture needs separate records for `scenarios/CASE/weight` and
-`scenarios/CASE/probability`. `vorhersage guide` lists paths for other methods.
+`scenarios/CASE/probability`. `predict guide` lists paths for other methods.
 Values must match the model. A range has two endpoints containing its value.
 `measured`, `calculated`, and `extrapolated` bases require evidence references;
 unsupported values remain `assumed`. In each case, describe the target, what the
@@ -314,7 +314,7 @@ exception. Budgets are ceilings, not requirements to spend every search.
 For an unfinished ordinary study, extend the budget without restarting:
 
 ```bash
-vorhersage budget --max-searches 90 --max-extra-tasks 12 \
+predict budget --max-searches 90 --max-extra-tasks 12 \
   --reason "Verify completion dates and investigate broader repair analogies"
 ```
 
@@ -345,7 +345,7 @@ advances its evidence cutoff as you submit work.
 For a report written for the reader, export the evidence and writing handoff:
 
 ```bash
-vorhersage report context --project launch \
+predict report context --project launch \
   --output analysis/forecast-report-context.json
 ```
 
@@ -358,8 +358,8 @@ existing review and checking workflow. See [reporting material](REPORTS.md).
 The original generated inspection views remain available:
 
 ```bash
-vorhersage report --project launch
-vorhersage report --project launch --output launch.tex
+predict report --project launch
+predict report --project launch --output launch.tex
 ```
 
 The first command writes `launch/report.html`. The second writes LaTeX to
@@ -382,9 +382,9 @@ arrives, capture it and start a revision (replace the reference with the one
 returned by `evidence add`):
 
 ```bash
-vorhersage revise --project launch --reason "The owner reported a new blocker" \
+predict revise --project launch --reason "The owner reported a new blocker" \
   --evidence PACKET:RECORD
-vorhersage next --project launch --output revision-intake.json
+predict next --project launch --output revision-intake.json
 ```
 
 `revise` preserves the old forecast, starts a linked run with a fresh cutoff, and

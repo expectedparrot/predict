@@ -12,9 +12,9 @@ import zipfile
 
 ROOT=Path(__file__).resolve().parent
 sys.path.insert(0,str(ROOT.parents[1]/'src'))
-from vorhersage.workflow import Workflow
-from vorhersage.store import Store
-from vorhersage import timeline
+from predict.workflow import Workflow
+from predict.store import Store
+from predict import timeline
 
 def read(path):return json.loads(path.read_text())
 def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()

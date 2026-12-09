@@ -10,9 +10,9 @@ from collections import Counter
 from pathlib import Path
 from statistics import median
 
-from vorhersage.common import Error
-from vorhersage.store import Store
-from vorhersage.workflow import Workflow
+from predict.common import Error
+from predict.store import Store
+from predict.workflow import Workflow
 
 EXAMPLE = Path(__file__).resolve().parents[1] / "examples" / "airo"
 spec = importlib.util.spec_from_file_location("airo_reproduce", EXAMPLE / "reproduce.py")

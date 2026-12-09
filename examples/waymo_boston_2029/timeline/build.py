@@ -8,9 +8,9 @@ import copy
 import json
 from pathlib import Path
 
-from vorhersage import timeline
-from vorhersage.timeline_reports import export
-from vorhersage.workflow import Workflow
+from predict import timeline
+from predict.timeline_reports import export
+from predict.workflow import Workflow
 
 ROOT = Path(__file__).resolve().parent
 CUTOFF = "2026-09-15T23:04:02Z"

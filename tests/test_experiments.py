@@ -7,10 +7,10 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from vorhersage import experiments as ex
-from vorhersage.common import Error, now
-from vorhersage.store import Store
-from vorhersage.workflow import Workflow
+from predict import experiments as ex
+from predict.common import Error, now
+from predict.store import Store
+from predict.workflow import Workflow
 from test_workflow import question, packet, run_spec, stamp, response, finish
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -134,7 +134,7 @@ class ExperimentTests(unittest.TestCase):
         self.w.submit(run, base)
         next_result = response(self.w.next(run), self.refs)
         next_result["usage"] = base["usage"]
-        with patch("vorhersage.workflow.now", return_value=stamp(2)):
+        with patch("predict.workflow.now", return_value=stamp(2)):
             self.assertEqual(self.w.next(run)["disposition"], "blocked")
             with self.assertRaisesRegex(Error, "cutoff passed"):
                 self.w.submit(run, next_result)
@@ -232,7 +232,7 @@ class ArmTests(unittest.TestCase):
     def test_arm_cli_registration_immutable_versions_and_manifest(self):
         import contextlib
         import io
-        from vorhersage.cli import main
+        from predict.cli import main
         spec = self.arm()
         path = Path(self.tmp.name) / "arm.json"
         path.write_text(json.dumps(spec))
@@ -269,7 +269,7 @@ class ArmTests(unittest.TestCase):
             refs = self.refs if config["model"] == "a" else []
             answer = response(step, refs, 0.2 if config["model"] == "a" else 0.8)
             return {"payload": answer["payload"], "usage": {"searches": 0, "model_calls": 1, "cost_usd": 0.01}}
-        with patch("vorhersage.experiments.invoke", side_effect=worker):
+        with patch("predict.experiments.invoke", side_effect=worker):
             first = ex.execute(self.tmp.name, experiment, max_tasks=3)
             self.assertEqual(first["status"]["issued_trials"], 0)
             result = ex.execute(self.tmp.name, experiment, max_tasks=20)
@@ -337,7 +337,7 @@ class ArmTests(unittest.TestCase):
             if step["task"]["kind"] == "review":
                 answer["payload"].update(decision="revise", probability=0.8)
             return {"payload": answer["payload"], "usage": {"searches": 0, "model_calls": 0, "cost_usd": 0}}
-        with patch("vorhersage.experiments.invoke", side_effect=worker):
+        with patch("predict.experiments.invoke", side_effect=worker):
             ex.execute(self.tmp.name, experiment)
         self.resolve()
         report = ex.score(self.tmp.name, experiment, now())

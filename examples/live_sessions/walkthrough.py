@@ -4,9 +4,9 @@ import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from vorhersage import sessions, session_studies, session_reports
-from vorhersage.common import now
-from vorhersage.workflow import Workflow
+from predict import sessions, session_studies, session_reports
+from predict.common import now
+from predict.workflow import Workflow
 
 
 def run(path):

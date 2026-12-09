@@ -5,8 +5,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlparse
 
-from vorhersage.common import load, now, require
-from vorhersage.evidence import capture_bundle
+from predict.common import load, now, require
+from predict.evidence import capture_bundle
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "run"

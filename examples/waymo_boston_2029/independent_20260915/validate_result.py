@@ -68,9 +68,9 @@ def main(workspace):
     workspace = Path(workspace).resolve()
     destination = Path(__file__).resolve().parent
     sys.path.insert(0, str(workspace / "src"))
-    from vorhersage.store import Store
-    from vorhersage.workflow import Workflow
-    from vorhersage import timeline
+    from predict.store import Store
+    from predict.workflow import Workflow
+    from predict import timeline
 
     assert (workspace / "outputs/sealed_result.json").is_file(), "Worker has not sealed its result"
     seal = json.loads((workspace / "outputs/sealed_result.json").read_text())

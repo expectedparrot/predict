@@ -1,10 +1,10 @@
 # Reporting material and authored reports
 
-For an audience-facing report, Vorhersage supplies the evidence and calculations;
+For an audience-facing report, Predict supplies the evidence and calculations;
 the person or calling agent writes the explanation. Export the reporting handoff:
 
 ```bash
-vorhersage report context --project PROJECT \
+predict report context --project PROJECT \
   --output analysis/forecast-report-context.json
 ```
 
@@ -66,9 +66,9 @@ Branding is built into the export and needs no remote assets or fonts.
 ## A complete question
 
 ```bash
-vorhersage --project PROJECT report --question QUESTION_ID \
+predict --project PROJECT report --question QUESTION_ID \
   --format html --output report.html
-vorhersage --project PROJECT report --question QUESTION_ID \
+predict --project PROJECT report --question QUESTION_ID \
   --format latex --output report.tex
 ```
 
@@ -81,9 +81,9 @@ and `--format markdown` stdout output retain their previous behavior.
 ## One workbench case
 
 ```bash
-vorhersage --project PROJECT workbench report CASE_ID --output report.html
-vorhersage --project PROJECT workbench report CASE_ID --output report.tex
-vorhersage --project PROJECT workbench report CASE_ID --output report.json
+predict --project PROJECT workbench report CASE_ID --output report.html
+predict --project PROJECT workbench report CASE_ID --output report.tex
+predict --project PROJECT workbench report CASE_ID --output report.json
 ```
 
 The extension selects the format, or use `--format html|latex|json` explicitly.
@@ -124,7 +124,7 @@ or author should write a narrative that explains the mechanism, influential
 numbers, revisions, and limitations in language a reader can follow:
 
 ```bash
-vorhersage --project PROJECT workbench report CASE_ID --output report.html \
+predict --project PROJECT workbench report CASE_ID --output report.html \
   --narrative narrative.json --attachment calculation.json
 ```
 
@@ -221,7 +221,7 @@ Charts share the narrative's record-snapshot binding and do not change forecasts
 For a calculation or research dataset saved outside the artifact store:
 
 ```bash
-vorhersage --project PROJECT workbench report CASE_ID --output report.html \
+predict --project PROJECT workbench report CASE_ID --output report.html \
   --attachment calculation.json
 ```
 
@@ -239,7 +239,7 @@ the forecast itself.
 
 Use **XeLaTeX or LuaLaTeX**, with the standard `fontspec`, `geometry`, `longtable`,
 `array`, `xcolor`, and `hyperref` packages. Export itself has no LaTeX or Python dependencies
-beyond those of vorhersage. Run twice to settle document references:
+beyond those of predict. Run twice to settle document references:
 
 ```bash
 xelatex -no-shell-escape -halt-on-error report.tex
@@ -251,8 +251,8 @@ is another option for the HTML report.
 
 ## Live example
 
-The NYC temperature case has a [published HTML report](https://expectedparrot.github.io/vorhersage/examples/nyc-2026-09-16/),
-a [PDF download](https://expectedparrot.github.io/vorhersage/examples/nyc-2026-09-16/full-report.pdf),
+The NYC temperature case has a [published HTML report](https://expectedparrot.github.io/predict/examples/nyc-2026-09-16/),
+a [PDF download](https://expectedparrot.github.io/predict/examples/nyc-2026-09-16/full-report.pdf),
 [LaTeX source](../examples/market_workbench/nyc_20260916/full-report.tex), and
 [JSON report input](../examples/market_workbench/nyc_20260916/full-report.json).
 The [compiled PDF](../examples/market_workbench/nyc_20260916/full-report.pdf) is also included.

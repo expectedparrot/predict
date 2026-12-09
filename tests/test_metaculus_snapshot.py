@@ -10,9 +10,9 @@ from unittest.mock import patch
 
 import pytest
 
-from vorhersage.common import Error, load
-from vorhersage.store import Store
-from vorhersage.workflow import Workflow
+from predict.common import Error, load
+from predict.store import Store
+from predict.workflow import Workflow
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "examples/metaculus_cup_summer_2026/experiment.py"
@@ -109,7 +109,7 @@ def test_shared_project_pins_cutoff_domains_and_budget_even_on_failure(tmp_path)
         assert run["cutoff_policy"] == "fixed" and run["mode"] == "retrospective"
         assert run["research_effort"] == "deep"
     args.action, args.query, args.case = "search", "device plans", "metaculus_1"
-    with patch.dict("os.environ", {"EXA_API_KEY": "test"}), patch("vorhersage.research.urlopen") as network:
+    with patch.dict("os.environ", {"EXA_API_KEY": "test"}), patch("predict.research.urlopen") as network:
         network.return_value = io.BytesIO(json.dumps({"results": []}).encode())
         cup.run_case(args, protocol)
         payload = json.loads(network.call_args.args[0].data)
@@ -136,10 +136,10 @@ def test_shared_project_pins_cutoff_domains_and_budget_even_on_failure(tmp_path)
 
 
 def test_live_sources_cannot_be_smuggled_into_snapshot_packet(tmp_path):
-    from vorhersage import research
+    from predict import research
     project = tmp_path / "project"
     Store(project).init("test")
-    with patch.dict("os.environ", {"EXA_API_KEY": "test"}), patch("vorhersage.research.urlopen") as network:
+    with patch.dict("os.environ", {"EXA_API_KEY": "test"}), patch("predict.research.urlopen") as network:
         body = {"results": [{"url": "https://example.com", "text": "Content."}]}
         network.return_value = io.BytesIO(json.dumps(body).encode())
         historical = research.search(project, "x", snapshot_as_of="2026-05-01T00:00:00Z")

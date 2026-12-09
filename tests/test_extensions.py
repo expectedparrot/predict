@@ -7,14 +7,14 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from vorhersage.common import Error, now
-from vorhersage.evidence import audit, capture_bundle, fingerprint, validate_packet
-from vorhersage.monitoring import configure, disable, tick
-from vorhersage.reference import add as add_reference, query as query_reference
-from vorhersage.relations import add as add_relation, audit as audit_relations
-from vorhersage.scenarios import calculate
-from vorhersage.store import Store
-from vorhersage.workflow import Workflow
+from predict.common import Error, now
+from predict.evidence import audit, capture_bundle, fingerprint, validate_packet
+from predict.monitoring import configure, disable, tick
+from predict.reference import add as add_reference, query as query_reference
+from predict.relations import add as add_relation, audit as audit_relations
+from predict.scenarios import calculate
+from predict.store import Store
+from predict.workflow import Workflow
 from test_workflow import packet, question, run_spec, response, finish, stamp
 
 
@@ -201,7 +201,7 @@ class ExtensionWorkflowTests(unittest.TestCase):
         self.watch(research_command=["fixture-research"])
         fresh = packet()
         fresh["records"][0]["value"] = {"ready": False}
-        with patch('vorhersage.monitoring.invoke', return_value={"packets": [fresh]}):
+        with patch('predict.monitoring.invoke', return_value={"packets": [fresh]}):
             a = tick(self.tmp.name)["checks"][0]
             self.assertTrue(a["changed"])
             self.assertEqual(a["disposition"], "revision_ready")
@@ -209,9 +209,9 @@ class ExtensionWorkflowTests(unittest.TestCase):
             b = tick(self.tmp.name, force=True)["checks"][0]
         self.assertFalse(b["changed"])
         self.assertEqual(a["run_id"], b["run_id"])
-        with patch('vorhersage.monitoring.invoke', side_effect=Error('fixture', 'Failure')):
+        with patch('predict.monitoring.invoke', side_effect=Error('fixture', 'Failure')):
             self.assertEqual(tick(self.tmp.name, force=True)["checks"][0]["disposition"], "error")
-        with patch('vorhersage.monitoring.invoke', return_value={"packets": [fresh]}):
+        with patch('predict.monitoring.invoke', return_value={"packets": [fresh]}):
             self.assertFalse(tick(self.tmp.name, force=True)["checks"][0]["changed"])
         self.assertEqual(self.w.report("factory")["forecasts"][0]["id"], fid)
         self.assertTrue(self.w.doctor()["ok"])
@@ -241,7 +241,7 @@ class ExtensionWorkflowTests(unittest.TestCase):
         finish(self.w, self.run_start(), self.refs)
         self.watch(agent_command=["resolver"])
         self.w.signal({"question_id": "factory", "reason": "Outcome available", "evidence_refs": [], "idempotency_key": "outcome"})
-        with patch('vorhersage.monitoring.now', return_value=stamp(3)), patch('vorhersage.monitoring.invoke', return_value={"defer": "Need an official outcome"}):
+        with patch('predict.monitoring.now', return_value=stamp(3)), patch('predict.monitoring.invoke', return_value={"defer": "Need an official outcome"}):
             result = tick(self.tmp.name, force=True)["checks"][0]
         self.assertEqual(result["disposition"], "resolution_due")
         self.assertNotIn("run_id", result)
@@ -253,7 +253,7 @@ class ExtensionWorkflowTests(unittest.TestCase):
         resolution = {"question_id": "factory", "question_version": 1, "outcome": "yes",
                       "reason": "Synthetic early outcome.", "known_at": now(), "evidence_refs": self.refs,
                       "previous_resolution_id": None, "idempotency_key": "early-resolution"}
-        with patch('vorhersage.monitoring.invoke', return_value={"resolution": resolution}) as worker:
+        with patch('predict.monitoring.invoke', return_value={"resolution": resolution}) as worker:
             self.assertEqual(tick(self.tmp.name)["checks"][0]["disposition"], "resolved")
             worker.reset_mock()
             self.assertEqual(tick(self.tmp.name, force=True)["checks"][0]["disposition"], "resolved")
@@ -263,7 +263,7 @@ class ExtensionWorkflowTests(unittest.TestCase):
     def test_watch_stop_and_cli_once(self):
         finish(self.w, self.run_start(), self.refs)
         self.watch()
-        cmd = [sys.executable, '-m', 'vorhersage', '--project', self.tmp.name, 'watch', 'run', '--cycles', '1']
+        cmd = [sys.executable, '-m', 'predict', '--project', self.tmp.name, 'watch', 'run', '--cycles', '1']
         run = subprocess.run(cmd, capture_output=True, text=True, timeout=10)
         self.assertEqual(run.returncode, 0, run.stderr)
         self.assertEqual(json.loads(run.stdout)["data"]["checks"][0]["disposition"], "unchanged")
@@ -278,7 +278,7 @@ class ExtensionWorkflowTests(unittest.TestCase):
         req["payload"]["triggers"][0]["at"] = stamp(0.1)
         self.w.submit(id, req)
         self.assertFalse(self.w.monitor()["due"])
-        with patch('vorhersage.workflow.now', return_value=stamp(0.2)):
+        with patch('predict.workflow.now', return_value=stamp(0.2)):
             reasons = self.w.monitor()["due"][0]["reasons"]
         self.assertTrue(any(r.startswith("Calendar trigger:") for r in reasons))
         self.assertNotIn("Scheduled review is due.", reasons)
@@ -287,17 +287,17 @@ class ExtensionWorkflowTests(unittest.TestCase):
         finish(self.w, self.run_start(), self.refs)
         self.w.signal({"question_id": "factory", "reason": "Review", "evidence_refs": [], "idempotency_key": "retry"})
         self.watch(agent_command=["fixture"])
-        with patch('vorhersage.monitoring.invoke', return_value={"payload": {"bad": True}}):
+        with patch('predict.monitoring.invoke', return_value={"payload": {"bad": True}}):
             first = tick(self.tmp.name)["checks"][0]
         self.assertEqual(first["disposition"], "error")
-        with patch('vorhersage.monitoring.invoke', return_value={"defer": "More research needed"}):
+        with patch('predict.monitoring.invoke', return_value={"defer": "More research needed"}):
             second = tick(self.tmp.name, force=True)["checks"][0]
         self.assertEqual(second["disposition"], "revision_ready")
         self.assertEqual(len(self.w.status()["runs"]), 2)
 
     def test_cli_capture_audit_scenario_and_reference(self):
         def cli(*args, value=None):
-            command = [sys.executable, '-m', 'vorhersage', '--project', self.tmp.name, *args]
+            command = [sys.executable, '-m', 'predict', '--project', self.tmp.name, *args]
             if value is not None:
                 command += ['--from', '-']
             result = subprocess.run(command, input=json.dumps(value) if value is not None else None,

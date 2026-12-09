@@ -17,7 +17,7 @@ CLOB = "https://clob.polymarket.com"
 def get(url):
     started = now()
     try:
-        request = Request(url, headers={"User-Agent": "vorhersage/0.3 market-workbench", "Accept": "application/json"})
+        request = Request(url, headers={"User-Agent": "predict/0.3 market-workbench", "Accept": "application/json"})
         with urlopen(request, timeout=25) as response:
             raw = response.read(10_000_001)
         require(len(raw) <= 10_000_000, "Market response exceeds size limit.")

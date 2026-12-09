@@ -10,10 +10,10 @@ not a claim of free research. See usage.json and the report notice.
 import argparse, copy, datetime as dt, hashlib, html, json, math, pathlib, sys
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'src'))
-from vorhersage import timeline, timeline_reports
-from vorhersage.evidence import validate_packet
-from vorhersage.store import Store
-from vorhersage.workflow import Workflow
+from predict import timeline, timeline_reports
+from predict.evidence import validate_packet
+from predict.store import Store
+from predict.workflow import Workflow
 
 def save(path, value):
     path.write_text(json.dumps(value, indent=2, ensure_ascii=False, allow_nan=False)+'\n')

@@ -6,10 +6,10 @@ import sys
 
 import pytest
 
-from vorhersage import evidence, report_context, research_model, study, timeline
-from vorhersage.common import Error, now
-from vorhersage.store import Store
-from vorhersage.workflow import Workflow
+from predict import evidence, report_context, research_model, study, timeline
+from predict.common import Error, now
+from predict.store import Store
+from predict.workflow import Workflow
 from test_study import challenge, intake, model_map, study_payload, support
 from test_timeline import model, weighted
 from test_workflow import question, run_spec
@@ -151,14 +151,14 @@ def test_portfolio_exports_same_task_contract_and_accepts_json_anywhere(tmp_path
     w = Workflow(tmp_path / 'project'); w.store.init('Portfolio'); w.question(question())
     rid = w.start(run_spec())['run_id']
     taskfile = tmp_path / 'task.json'
-    cmd = [sys.executable, '-m', 'vorhersage', '--json', 'next', '--project', str(w.store.root), '--run', rid, '--output', str(taskfile)]
+    cmd = [sys.executable, '-m', 'predict', '--json', 'next', '--project', str(w.store.root), '--run', rid, '--output', str(taskfile)]
     result = subprocess.run(cmd, capture_output=True, text=True)
     assert result.returncode == 0, result.stderr
     data = json.loads(result.stdout)['data']
     assert data['submission'] == json.loads(taskfile.read_text())['submission']
-    result = subprocess.run([sys.executable, '-m', 'vorhersage', 'run', 'list', '--project', str(w.store.root), '--json'], capture_output=True, text=True)
+    result = subprocess.run([sys.executable, '-m', 'predict', 'run', 'list', '--project', str(w.store.root), '--json'], capture_output=True, text=True)
     assert result.returncode == 0 and json.loads(result.stdout)['status'] == 'ok'
-    result = subprocess.run([sys.executable, '-m', 'vorhersage', 'timeline', 'new', str(tmp_path / 'plan.toml'), '--project', str(w.store.root), '--json'], capture_output=True, text=True)
+    result = subprocess.run([sys.executable, '-m', 'predict', 'timeline', 'new', str(tmp_path / 'plan.toml'), '--project', str(w.store.root), '--json'], capture_output=True, text=True)
     assert result.returncode == 0 and json.loads(result.stdout)['status'] == 'ok'
 
 

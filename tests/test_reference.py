@@ -4,9 +4,9 @@ import tempfile
 import unittest
 from datetime import timedelta
 
-from vorhersage import reference
-from vorhersage.common import Error, now, time
-from vorhersage.workflow import Workflow
+from predict import reference
+from predict.common import Error, now, time
+from predict.workflow import Workflow
 from test_workflow import packet, question, response, run_spec, stamp
 
 

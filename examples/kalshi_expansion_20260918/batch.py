@@ -9,10 +9,10 @@ from datetime import timedelta
 from pathlib import Path
 from statistics import mean
 
-from vorhersage import experiments, workbench
-from vorhersage.common import digest, load, now, require, time
-from vorhersage.store import Store
-from vorhersage.workflow import Workflow
+from predict import experiments, workbench
+from predict.common import digest, load, now, require, time
+from predict.store import Store
+from predict.workflow import Workflow
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "run"

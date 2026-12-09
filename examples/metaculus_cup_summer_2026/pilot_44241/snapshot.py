@@ -5,9 +5,9 @@ import os
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from vorhersage import research
-from vorhersage.common import load, now, require
-from vorhersage.store import Store
+from predict import research
+from predict.common import load, now, require
+from predict.store import Store
 
 ROOT = Path(__file__).resolve().parent
 

@@ -1,6 +1,6 @@
 import pytest
 
-from vorhersage.market_evaluation import score_draws
+from predict.market_evaluation import score_draws
 
 
 def test_averaging_forecasts_and_averaging_losses_are_different_estimands():

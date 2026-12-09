@@ -1,6 +1,6 @@
-# Re-creating the AIRO analysis with Vorhersage
+# Re-creating the AIRO analysis with Predict
 
-Vorhersage can supply the durable records, evidence provenance, logical checks,
+Predict can supply the durable records, evidence provenance, logical checks,
 and parts of evaluation for this project. Faithfully reproducing AIRO also needs
 a joint elicitation runner and an analysis layer. Running the current binary
 workflow separately for every probability would change the paper's procedure.
@@ -29,7 +29,7 @@ The package findings below come from source inspection; no model calls were made
 
 There are three distinct deliverables. First, reproduce the published tables and
 figures from the authors' saved forecasts. Second, repeat their elicitation with
-a new dated panel. Third, test whether Vorhersage's research and review procedure
+a new dated panel. Third, test whether Predict's research and review procedure
 improves forecasts. The first is an arithmetic/data replication, the second is a
 new measurement, and the third needs an experiment with observable outcomes.
 Agreement with the paper's catastrophe probabilities does not demonstrate accuracy.
@@ -71,10 +71,10 @@ pp. 22–29).
 | Intervention distributions | No numeric forecast/distribution schema or CRPS | External distributional scoring initially |
 | Updating and passage experiments | Versioned methods, repetitions, fixed evidence | Paired exposures, joint calls, passage randomization, regressions |
 
-Relevant implementations are [schemas](../src/vorhersage/schemas.py),
-[workflow calculations](../src/vorhersage/workflow.py),
-[relations](../src/vorhersage/relations.py), and
-[evaluation](../src/vorhersage/evaluation.py). The
+Relevant implementations are [schemas](../src/predict/schemas.py),
+[workflow calculations](../src/predict/workflow.py),
+[relations](../src/predict/relations.py), and
+[evaluation](../src/predict/evaluation.py). The
 [experiment guide](EXPERIMENTS.md) documents the current runner's fixed evidence
 and required prior → drivers → research → assessment → review → issue sequence.
 It does not implement an arbitrary procedure or live research comparison.
@@ -151,7 +151,7 @@ flag incomplete panels rather than silently changing the ensemble. Additional
 repetitions should describe session variability separately from the four-model
 ensemble, under a declared within-model aggregation rule.
 
-Vorhersage's `conditional_path` multiplies a nested event chain; it is not an
+Predict's `conditional_path` multiplies a nested event chain; it is not an
 implementation of these conditional forecasts. Its `scenario_mixture` requires
 an exhaustive mutually exclusive partition with weights. Policy alternatives
 and five percentile point conditions do not meet that requirement, so neither
@@ -219,7 +219,7 @@ to be reconstructed and pinned. The
 reports and simulated continuations; this does not establish that AIRO's exact
 FreeCiv/StarSim slices and intervention outputs have been obtained.
 
-Use Vorhersage's matched Brier records for appropriate prospective or simulation
+Use Predict's matched Brier records for appropriate prospective or simulation
 cohorts. Archived forecasts need a preserved historical-data scoring path;
 today's retrospective runs are not automatically eligible for ordinary
 evaluation against already-known outcomes. The existing Halawi replay importer
@@ -263,6 +263,6 @@ conditions, or repeated draws as independent observations.
 The immediate useful deliverable is an offline reproduction of the original
 panel's arithmetic plus a reusable joint-session record. That establishes whether
 we can reproduce the reported analysis before spending on new elicitation. The
-strongest subsequent use of Vorhersage is to test forecasting procedures on
+strongest subsequent use of Predict is to test forecasting procedures on
 near-term and simulated outcomes while retaining a transparent, evolving AIRO
 panel for the long-run questions.

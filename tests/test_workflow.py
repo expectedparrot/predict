@@ -5,11 +5,11 @@ import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
 
-from vorhersage.common import Error, digest, now
-from vorhersage.evaluation import evaluate
-from vorhersage.schemas import SCHEMAS, check
-from vorhersage.store import Store
-from vorhersage.workflow import Workflow
+from predict.common import Error, digest, now
+from predict.evaluation import evaluate
+from predict.schemas import SCHEMAS, check
+from predict.store import Store
+from predict.workflow import Workflow
 
 
 def stamp(days=0):
@@ -35,7 +35,7 @@ def packet():
 
 
 def reference_prior(w, refs):
-    from vorhersage import reference
+    from predict import reference
     for i in (0, 1):
         reference.add(w.store, {"id": str(i), "episode_id": str(i), "eligibility": "Both fictional cases.",
                                "description": "Synthetic episode", "tags": ["empirical-test"],

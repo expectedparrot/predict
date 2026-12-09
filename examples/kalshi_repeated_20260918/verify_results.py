@@ -3,7 +3,7 @@ import json
 from math import isclose, sqrt
 from statistics import mean, stdev
 from batch import OUT, MODELS, CONDITIONS, verify_seals, audit_reviews
-from vorhersage.common import digest, load, time
+from predict.common import digest, load, time
 
 
 def main():

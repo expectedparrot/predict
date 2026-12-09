@@ -1,4 +1,4 @@
-# Notes on making Vorhersage support superforecasting
+# Notes on making Predict support superforecasting
 
 September 8, 2026. Working notes from the package-design discussion; these are
 proposed capabilities and experiments, not implemented features or demonstrated
@@ -154,7 +154,7 @@ agents are not substitutes for that measurement.
 4. **Add ongoing learning.** Monitoring, calibrated aggregation, case retrieval,
    and method comparisons as enough resolved questions accumulate.
 
-The agent owns research and judgment. Vorhersage owns state, validation,
+The agent owns research and judgment. Predict owns state, validation,
 calculations, task guidance, and evaluation. Optional EDSL Jobs can support
 repeated runs while the driving agent handles model execution.
 
@@ -182,7 +182,7 @@ repeated runs while the driving agent handles model execution.
 - Which initial question domains and horizons provide useful outcomes soon enough
   to support learning?
 - What is the smallest useful evidence packet for an independent forecaster?
-- Which reference-class and forecast artifact contracts should connect Vorhersage
+- Which reference-class and forecast artifact contracts should connect Predict
   to Flyvbjerg and Raiffa?
 - How should the workflow prioritize the next research task under a fixed budget?
 - When does the available track record justify domain-specific calibration or

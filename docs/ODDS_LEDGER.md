@@ -1,14 +1,14 @@
 # Declared odds ledgers and interactive audits
 
 `odds_ledger` is an assessment method. The agent supplies the anchor, likelihood
-ratios, dependence groups, and rationale; Vorhersage checks the declarations and
+ratios, dependence groups, and rationale; Predict checks the declarations and
 calculates the result. The existing immutable task result is the belief-revision
 record. Issuance freezes it in the forecast input manifest.
 
 ```sh
-vorhersage schema odds_ledger
-vorhersage odds-ledger --from ledger.json
-vorhersage --project ./study export-widget FORECAST_ID --output audit.html
+predict schema odds_ledger
+predict odds-ledger --from ledger.json
+predict --project ./study export-widget FORECAST_ID --output audit.html
 ```
 
 The standalone calculator takes the ledger directly. A workflow assessment takes

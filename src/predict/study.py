@@ -22,7 +22,7 @@ BINDING = "study_binding"
 
 def active_binding(c):
     require(c.execute("SELECT 1 FROM artifacts WHERE id=?", (BINDING,)).fetchone(),
-            "Define what counts first: use vorhersage define --deadline TIME --yes CRITERIA --source SOURCE.")
+            "Define what counts first: use predict define --deadline TIME --yes CRITERIA --source SOURCE.")
     row = c.execute("SELECT id FROM artifacts WHERE kind='study_revision_binding' ORDER BY rowid DESC LIMIT 1").fetchone()
     return Store.artifact(c, row[0] if row else BINDING)
 
@@ -51,7 +51,7 @@ def binding(store):
     with store.connect() as c:
         brief(c)
         require(c.execute("SELECT 1 FROM artifacts WHERE id=?", (BINDING,)).fetchone(),
-                "Define what counts first: use vorhersage define --deadline TIME --yes CRITERIA --source SOURCE.")
+                "Define what counts first: use predict define --deadline TIME --yes CRITERIA --source SOURCE.")
         return active_binding(c)
 
 

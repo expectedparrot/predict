@@ -1,6 +1,6 @@
 import pytest
 
-from vorhersage.market_screen import screen_market_mentions
+from predict.market_screen import screen_market_mentions
 
 
 @pytest.mark.parametrize("text", [

@@ -5,8 +5,8 @@ import sys
 
 import pytest
 
-from vorhersage import report_check
-from vorhersage.common import Error, digest
+from predict import report_check
+from predict.common import Error, digest
 
 
 def bundle(tmp_path):
@@ -59,7 +59,7 @@ def test_stale_claims_wrong_values_and_component_total_fail(tmp_path):
 
 def test_modified_snapshot_rejected_and_cli_failure_is_nonzero(tmp_path):
     args = bundle(tmp_path)
-    cmd = [sys.executable, '-m', 'vorhersage', 'report', 'check', '--context', str(args[0]), '--report', str(args[1]), '--claims', str(args[2])]
+    cmd = [sys.executable, '-m', 'predict', 'report', 'check', '--context', str(args[0]), '--report', str(args[1]), '--claims', str(args[2])]
     result = subprocess.run(cmd, capture_output=True, text=True)
     assert result.returncode == 0, result.stderr
     args[1].write_text('No report citations or recorded numbers.')

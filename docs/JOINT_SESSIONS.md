@@ -93,11 +93,11 @@ or an empty configuration object when appropriate. Native provenance is
 can record model settings and code revisions; do not store credentials.
 
 ```bash
-vorhersage --project PROJECT session start --from session.json
-vorhersage --project PROJECT session show SESSION_ID
-vorhersage --project PROJECT session submit SESSION_ID --from partial.json
-vorhersage --project PROJECT session finalize SESSION_ID --from final.json
-vorhersage --project PROJECT session list
+predict --project PROJECT session start --from session.json
+predict --project PROJECT session show SESSION_ID
+predict --project PROJECT session submit SESSION_ID --from partial.json
+predict --project PROJECT session finalize SESSION_ID --from final.json
+predict --project PROJECT session list
 ```
 
 A submission contains `expected_revision`, `idempotency_key`, nonempty `cells`,
@@ -161,9 +161,9 @@ submission API cannot modify external sessions.
 ```
 
 ```bash
-vorhersage --project PROJECT session aggregate --from panel.json
-vorhersage --project PROJECT session_aggregation show AGGREGATION_ID
-vorhersage --project PROJECT session_aggregation list
+predict --project PROJECT session aggregate --from panel.json
+predict --project PROJECT session_aggregation show AGGREGATION_ID
+predict --project PROJECT session_aggregation list
 ```
 
 All supplied sessions must be finalized, with one per forecaster, and share wave,

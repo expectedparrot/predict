@@ -46,7 +46,7 @@ def main():
     transcript = []
 
     def cli(*argv):
-        result = subprocess.run([sys.executable, "-m", "vorhersage", "--project", str(args.project), *argv],
+        result = subprocess.run([sys.executable, "-m", "predict", "--project", str(args.project), *argv],
                                 text=True, capture_output=True, check=True)
         envelope = json.loads(result.stdout)
         transcript.append({"argv": list(argv), "data": envelope["data"]})

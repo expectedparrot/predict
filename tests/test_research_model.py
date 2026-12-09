@@ -7,10 +7,10 @@ import sys
 
 import pytest
 
-from vorhersage import evidence, reports, research_model, study, study_text
-from vorhersage.common import Error, now
-from vorhersage.store import Store
-from vorhersage.workflow import Workflow
+from predict import evidence, reports, research_model, study, study_text
+from predict.common import Error, now
+from predict.store import Store
+from predict.workflow import Workflow
 from test_workflow import packet, payload, question, stamp
 from test_study import intake, study_payload, support
 
@@ -176,7 +176,7 @@ def test_timestamps_errors_and_signal_target_are_explicit(tmp_path):
     with pytest.raises(Error, match="Supply question_id"):
         w.signal({"reason": "Unlinked", "evidence_refs": refs, "idempotency_key": "unlinked"})
     from unittest.mock import patch
-    with patch("vorhersage.workflow.now", return_value=stamp(-3)):
+    with patch("predict.workflow.now", return_value=stamp(-3)):
         with pytest.raises(Error, match="current time for signal registration"):
             w.signal({"question_id": "factory", "reason": "Cutoff test", "evidence_refs": refs, "idempotency_key": "early"})
 
@@ -189,7 +189,7 @@ def test_payload_only_submission_and_project_position_keep_task_immutable(tmp_pa
     answer = tmp_path / "answer.json"
     answer.write_text(json.dumps(intake()))
     def cli(*args):
-        p = subprocess.run([sys.executable, "-m", "vorhersage", *map(str, args)], capture_output=True, text=True)
+        p = subprocess.run([sys.executable, "-m", "predict", *map(str, args)], capture_output=True, text=True)
         assert p.returncode == 0, p.stderr
         return json.loads(p.stdout)["data"]
     for _ in range(2):

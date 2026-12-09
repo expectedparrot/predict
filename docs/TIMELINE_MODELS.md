@@ -1,7 +1,7 @@
 # Deadline models: structure before probability
 
 A `timeline_model` declares what must finish, what can overlap, and which inputs
-remain unknown. Vorhersage computes the resulting schedules and creates research
+remain unknown. Predict computes the resulting schedules and creates research
 tasks for the declared parameters. There is no initial probability task.
 
 This supports a concrete disagreement such as “preparation can happen before
@@ -20,15 +20,15 @@ how to author a working plan for your own question.
 After registering a question, create an editable TOML file:
 
 ```bash
-vorhersage timeline new launch.toml --project PROJECT
-vorhersage timeline step launch.toml permission "Effective legal permission" --date
-vorhersage timeline step launch.toml preparation "Fleet and technical preparation"
-vorhersage timeline step launch.toml launch "Paid public service" \
+predict timeline new launch.toml --project PROJECT
+predict timeline step launch.toml permission "Effective legal permission" --date
+predict timeline step launch.toml preparation "Fleet and technical preparation"
+predict timeline step launch.toml launch "Paid public service" \
   --after permission preparation --target \
   --rationale "Public service requires both permission and operational readiness."
-vorhersage timeline show launch.toml
-vorhersage timeline gaps launch.toml
-vorhersage timeline save launch.toml --project PROJECT
+predict timeline show launch.toml
+predict timeline gaps launch.toml
+predict timeline save launch.toml --project PROJECT
 ```
 
 `new` selects the project's only question and pins its current version and
@@ -80,11 +80,11 @@ findings never edits the graph. To split one broad permission milestone into
 state permission and local commercial arrangements, for example:
 
 ```bash
-vorhersage timeline edit launch.toml permission --rename state \
+predict timeline edit launch.toml permission --rename state \
   --description "Effective state permission" \
   --rationale "State permission and local commercial arrangements are separate steps."
-vorhersage timeline step launch.toml local "Local commercial arrangements" --after state
-vorhersage timeline edit launch.toml launch --after local preparation \
+predict timeline step launch.toml local "Local commercial arrangements" --after state
+predict timeline edit launch.toml launch --after local preparation \
   --rationale "Public service needs both local arrangements and operational readiness."
 ```
 
@@ -103,7 +103,7 @@ rationale; save model snapshots when you need a history of structural alternativ
 ### Generate the dependency diagram
 
 ```bash
-vorhersage timeline diagram launch.toml --output launch.svg
+predict timeline diagram launch.toml --output launch.svg
 ```
 
 Open the SVG in a browser; it requires no network, JavaScript, or extra packages.
@@ -127,15 +127,15 @@ A scenario holds one joint set of dates and durations. Its probability applies
 to that whole possible future. After the dependency edits above, for example:
 
 ```bash
-vorhersage timeline scenario launch.toml ordinary "Ordinary rollout" \
+predict timeline scenario launch.toml ordinary "Ordinary rollout" \
   --probability 60% --rationale "Illustrative judgment for this hypothetical example."
-vorhersage timeline estimate launch.toml ordinary state --date 2027-06-01 \
+predict timeline estimate launch.toml ordinary state --date 2027-06-01 \
   --rationale "Assume effective permission by this date."
-vorhersage timeline estimate launch.toml ordinary preparation --days 180 \
+predict timeline estimate launch.toml ordinary preparation --days 180 \
   --rationale "Assume six months of preparation from the information cutoff."
-vorhersage timeline estimate launch.toml ordinary local --days 120 \
+predict timeline estimate launch.toml ordinary local --days 120 \
   --rationale "Assume four months for local arrangements after state permission."
-vorhersage timeline estimate launch.toml ordinary launch --days 90 \
+predict timeline estimate launch.toml ordinary launch --days 90 \
   --rationale "Assume three months to open after all prerequisites finish."
 ```
 
@@ -146,15 +146,15 @@ prerequisites finish, or from the information cutoff if it has no prerequisites.
 Copy the inputs into another scenario, then change just the delayed step:
 
 ```bash
-vorhersage timeline scenario launch.toml delayed "Prolonged local delay" \
+predict timeline scenario launch.toml delayed "Prolonged local delay" \
   --copy-from ordinary --probability 40% \
   --rationale "Assign the remaining probability to the delayed case." \
   --partition "This simplified example represents all outcomes with two distinct cases: ordinary rollout or prolonged local delay."
-vorhersage timeline estimate launch.toml delayed local --days 600 \
+predict timeline estimate launch.toml delayed local --days 600 \
   --rationale "Assume a prolonged negotiation or litigation process."
-vorhersage timeline show launch.toml
-vorhersage timeline analyze launch.toml
-vorhersage timeline save launch.toml --project PROJECT --name researched-launch
+predict timeline show launch.toml
+predict timeline analyze launch.toml
+predict timeline save launch.toml --project PROJECT --name researched-launch
 ```
 
 Copying creates independent inputs: changing `delayed` leaves `ordinary` alone.
@@ -220,9 +220,9 @@ and a run specification. Read [the example notes](../examples/waymo_boston_2029/
 Inspect the full schema and examples:
 
 ```bash
-vorhersage schema timeline_model
-vorhersage schema timeline_structure
-vorhersage schema timeline_research
+predict schema timeline_model
+predict schema timeline_structure
+predict schema timeline_research
 ```
 
 ### Milestones and scheduling
@@ -300,13 +300,13 @@ intervals. Unweighted models remain valid research artifacts and reports.
 ## CLI and offline reports
 
 ```bash
-vorhersage --project PROJECT timeline add --from model.json
-vorhersage --project PROJECT timeline list
-vorhersage --project PROJECT timeline show MODEL_ID
-vorhersage --project PROJECT timeline gaps MODEL_ID
-vorhersage --project PROJECT timeline analyze MODEL_ID --sensitivity
-vorhersage --project PROJECT timeline compare LEFT_ID RIGHT_ID
-vorhersage --project PROJECT timeline report LEFT_ID --compare RIGHT_ID --output comparison.html
+predict --project PROJECT timeline add --from model.json
+predict --project PROJECT timeline list
+predict --project PROJECT timeline show MODEL_ID
+predict --project PROJECT timeline gaps MODEL_ID
+predict --project PROJECT timeline analyze MODEL_ID --sensitivity
+predict --project PROJECT timeline compare LEFT_ID RIGHT_ID
+predict --project PROJECT timeline report LEFT_ID --compare RIGHT_ID --output comparison.html
 ```
 
 Each timeline command accepts either the returned artifact ID or the model's
@@ -318,8 +318,8 @@ For readable terminal output, add `--format text`. JSON remains the default,
 including machine-readable errors. For example:
 
 ```bash
-vorhersage timeline analyze waymo@1 --format text
-vorhersage timeline gaps waymo@1 --format text
+predict timeline analyze waymo@1 --format text
+predict timeline gaps waymo@1 --format text
 ```
 
 Comparisons
@@ -331,9 +331,9 @@ IDs and disclose changed fields; matching labels alone do not establish equal in
 Create an alternative without copying and editing the full model file:
 
 ```bash
-vorhersage timeline shift waymo@1 --parameter public_access --days 180 \
+predict timeline shift waymo@1 --parameter public_access --days 180 \
   --name slower-access --rationale "Public access takes six months longer" --format text
-vorhersage timeline compare waymo@1 slower-access@1 --format text
+predict timeline compare waymo@1 slower-access@1 --format text
 ```
 
 `shift` adds elapsed days to that duration in every scenario. Negative days

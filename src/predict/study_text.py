@@ -28,7 +28,7 @@ def render(data):
                   "  • What exactly must happen for YES?",
                   "  • Which sources will settle the outcome?", "",
                   "Record your answers with:",
-                  f"  vorhersage define --project {project} --deadline TIME --yes CRITERIA --source SOURCE",
+                  f"  predict define --project {project} --deadline TIME --yes CRITERIA --source SOURCE",
                   "", "No probability has been assigned."]
         return "\n".join(lines)
     q = data["definition"]
@@ -173,13 +173,13 @@ def render(data):
             lines += ["Question: " + inquiry["question"], "Action (" + inquiry["route"] + "): " + inquiry["action"],
                       "Why it matters: " + inquiry["why_it_matters"]]
         lines += ["", "Get the task, evidence, and answer template (use a new filename each time):",
-                  f"  vorhersage next --project {project} --output task-{data['completed_tasks'] + 1}.json",
+                  f"  predict next --project {project} --output task-{data['completed_tasks'] + 1}.json",
                   "Fill submission.payload using payload_schema, then submit the task file.",
                   "You can do this yourself or ask an agent to help."]
     elif task.get("reason"):
         lines.append(task["reason"])
     else:
-        lines.append(f"Read the full report: vorhersage report --project {project}")
+        lines.append(f"Read the full report: predict report --project {project}")
         if data["issued"]:
-            lines.append(f"New evidence? vorhersage revise --project {project} --reason REASON --evidence PACKET:RECORD")
+            lines.append(f"New evidence? predict revise --project {project} --reason REASON --evidence PACKET:RECORD")
     return "\n".join(lines)

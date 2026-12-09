@@ -5,10 +5,10 @@ No network. Frozen observations are researcher paraphrases, not archived full pa
 import argparse,copy,datetime,hashlib,json,math,pathlib,sys
 ROOT=pathlib.Path(__file__).resolve().parent
 sys.path.insert(0,str(ROOT/'src'))
-from vorhersage import timeline,timeline_reports
-from vorhersage.workflow import Workflow
-from vorhersage.store import Store
-from vorhersage.evidence import validate_packet
+from predict import timeline,timeline_reports
+from predict.workflow import Workflow
+from predict.store import Store
+from predict.evidence import validate_packet
 NOW=lambda:datetime.datetime.now(datetime.timezone.utc).isoformat()
 CUTOFF='2026-09-16T01:20:26+00:00'
 OUT=ROOT/'outputs';OUT.mkdir(exist_ok=True)

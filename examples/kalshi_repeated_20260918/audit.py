@@ -2,7 +2,7 @@
 import json
 from collections import Counter
 from batch import OUT, MODELS, verify_seals, audit_reviews, write
-from vorhersage.common import digest, load, now, require, time
+from predict.common import digest, load, now, require, time
 
 
 def main():

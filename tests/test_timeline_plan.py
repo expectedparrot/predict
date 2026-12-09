@@ -8,10 +8,10 @@ import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from vorhersage import timeline, timeline_plan, timeline_diagram
-from vorhersage.common import Error
-from vorhersage.store import Store
-from vorhersage.workflow import Workflow
+from predict import timeline, timeline_plan, timeline_diagram
+from predict.common import Error
+from predict.store import Store
+from predict.workflow import Workflow
 from test_workflow import packet, question, stamp
 
 
@@ -27,7 +27,7 @@ class PlanTests(unittest.TestCase):
         self.file = self.root / "my plan.toml"
 
     def cli(self, *args, success=True):
-        result = subprocess.run([sys.executable, "-m", "vorhersage", "timeline", *map(str, args)],
+        result = subprocess.run([sys.executable, "-m", "predict", "timeline", *map(str, args)],
                                 cwd=self.root, text=True, capture_output=True)
         self.assertEqual(result.returncode, 0 if success else 1, result.stderr)
         return result.stdout if success else result.stderr

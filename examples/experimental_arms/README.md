@@ -3,7 +3,7 @@
 Run from an installed checkout, using a new output directory:
 
 ```bash
-python examples/experimental_arms/walkthrough.py /tmp/vorhersage-arms-demo
+python examples/experimental_arms/walkthrough.py /tmp/predict-arms-demo
 ```
 
 This registers eight arms: two procedures (direct and reviewed), two synthetic
@@ -22,8 +22,8 @@ The output directory contains method, arm, and experiment specifications,
 `summary.json`. Compare arms through:
 
 ```bash
-vorhersage arm list --project /tmp/vorhersage-arms-demo
-vorhersage experiment status EXPERIMENT_ID --project /tmp/vorhersage-arms-demo
+predict arm list --project /tmp/predict-arms-demo
+predict experiment status EXPERIMENT_ID --project /tmp/predict-arms-demo
 ```
 
 Use the returned experiment ID. For real experiments, register actual question

@@ -7,9 +7,9 @@ from unittest.mock import patch
 
 import test_sessions as fixtures
 from test_workflow import packet, stamp
-from vorhersage import sessions, session_runtime as runtime, session_studies, session_reports
-from vorhersage.common import Error, now
-from vorhersage.store import Store
+from predict import sessions, session_runtime as runtime, session_studies, session_reports
+from predict.common import Error, now
+from predict.store import Store
 
 
 def execution(**changes):

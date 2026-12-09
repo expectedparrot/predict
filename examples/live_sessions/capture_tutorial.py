@@ -23,7 +23,7 @@ def capture(destination):
     start = time.perf_counter()
 
     def command(name, args, cli=True, save=None):
-        argv = [sys.executable, "-m", "vorhersage", "--project", str(project), *args] if cli else [sys.executable, str(kit / "prepare.py"), *args, str(project)]
+        argv = [sys.executable, "-m", "predict", "--project", str(project), *args] if cli else [sys.executable, str(kit / "prepare.py"), *args, str(project)]
         before = time.perf_counter()
         result = subprocess.run(argv, capture_output=True, text=True, check=True, cwd=destination)
         output = json.loads(result.stdout)
@@ -65,8 +65,8 @@ def capture(destination):
     for name in ("question.json", "study.json", "resolution.json", "evaluation.json"):
         shutil.copyfile(project / name, public / "inputs" / name)
     shutil.copyfile(project / "comparison.html", public / "comparison.html")
-    from vorhersage import sessions
-    from vorhersage.store import Store
+    from predict import sessions
+    from predict.store import Store
     state = sessions.status(Store(project), first)
     usage = completed["usage"]
     assert usage == {"searches": 4, "model_calls": 8, "cost_usd": .1}
@@ -79,7 +79,7 @@ def capture(destination):
                "finalized_at": state["finalization"]["finalized_at"],
                "git_head": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
                "source_sha256": {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest()
-                                 for p in sorted((ROOT / "src/vorhersage").glob("*.py"))},
+                                 for p in sorted((ROOT / "src/predict").glob("*.py"))},
                "fixture_sha256": {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(kit.glob("*.py"))},
                "note": "Actual CLI execution of an authored fixture; the printed model/tool usage is synthetic. Source hashes identify the working tree, including uncommitted changes."}
     (public / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")

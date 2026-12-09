@@ -1,7 +1,7 @@
 # Offline method comparison
 
 ```bash
-python examples/method_comparison/walkthrough.py /tmp/vorhersage-method-comparison
+python examples/method_comparison/walkthrough.py /tmp/predict-method-comparison
 ```
 
 Use a new output directory. This makes no model calls and requires no API keys.

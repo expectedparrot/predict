@@ -25,7 +25,7 @@ def _post(provider, endpoint, payload, timeout):
     key = os.environ.get(variable, "").strip()
     require(key, "Set " + variable + " to use " + provider + ".", "missing_api_key")
     headers = {"Content-Type": "application/json", "Accept": "application/json",
-               "User-Agent": "vorhersage/0.3 research"}
+               "User-Agent": "predict/0.3 research"}
     headers["x-api-key" if provider == "exa" else "Authorization"] = key if provider == "exa" else "Bearer " + key
     request = Request(base + endpoint, data=canonical(payload).encode(), headers=headers, method="POST")
     try:

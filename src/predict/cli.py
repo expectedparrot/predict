@@ -26,9 +26,9 @@ from .reference import add as add_reference, query as query_reference
 from . import experiments, sessions, session_runtime, session_studies, session_reports
 from . import market_data, workbench, reports, report_context, setup, study, study_text
 from . import research as web_research
-from . import report_check
+from . import condition_maps, report_check
 
-GUIDE = """Vorhersage records research, computes declared models, and preserves issued forecasts and their revisions. You collect evidence and judge the inputs.
+GUIDE = """Predict records research, computes declared models, and preserves issued forecasts and their revisions. You collect evidence and judge the inputs.
 For one question, use start TEXT --project FOLDER. This saves an undefined question, without inventing a probability.
 Supply --deadline TIME --yes CRITERIA --source SOURCE to start research immediately, or record them later with define --project FOLDER.
 Agents should agree on the event definition with the user and supply --forecaster NAME for attribution. The default forecaster is user.
@@ -78,6 +78,8 @@ Use benchmark import-halawi/start/evaluate for explicit historical replay; it pr
 Declare research_status at run start; an after-research judgment is not a pre-research prior.
 Use research capture and packet audit to preserve provenance and source relationships.
 Use research search QUERY --provider exa|firecrawl and research fetch URL --provider firecrawl|exa for explicit web requests. Set EXA_API_KEY or FIRECRAWL_API_KEY in the environment. Each call saves a retrieval; research list/show reads it offline. Use research capture --retrieval ID --from findings.json to attach your findings to saved source IDs. Searches count as research; report their usage when submitting a task.
+To map a target, identify earlier observable events that would materially change its probability. Give each its own resolution rule and deadline with question add. Estimate both branches using the full path and record evidence or a reason for each estimate.
+Use condition-map new NAME TARGET, split NAME PATH QUESTION, and forecast NAME PATH PROBABILITY --reason TEXT to map observable conditions and forecast each branch. Show the tree with condition-map show NAME and evaluate recorded sub-forecasts with condition-map score NAME.
 Use scenario for optional mixtures/sensitivity, relation for implications, coherence to audit.
 Use odds-ledger for declared likelihood ratios and export-widget FORECAST_ID for an offline interactive audit.
 Use timeline add/gaps/analyze/shift/compare/report for deadline models; NAME@VERSION selects a fixed model and --format text gives readable output.
@@ -211,6 +213,25 @@ def parser():
         commands.add_parser(name)
     scenario = commands.add_parser("scenario")
     scenario.add_argument("--from", dest="input", required=True)
+    maps = commands.add_parser("condition-map", help="Map conditional questions and forecast their branches")
+    actions = maps.add_subparsers(dest="action", required=True)
+    for action in ("new", "split", "forecast", "show", "score"):
+        ap = actions.add_parser(action)
+        ap.add_argument("name", help="Map name in this project")
+        if action == "new":
+            ap.add_argument("target", help="Registered target question ID")
+            ap.add_argument("--forecaster", default="user")
+        if action in ("split", "forecast"):
+            ap.add_argument("path", help="Branch path, e.g. root or root.yes.no")
+            ap.add_argument("--expected-revision", type=int)
+        if action == "split":
+            ap.add_argument("question", help="Registered binary condition question ID")
+        if action == "forecast":
+            ap.add_argument("probability", type=timeline_plan.probability_input)
+            ap.add_argument("--reason", required=True)
+            ap.add_argument("--evidence", action="append", default=[], help="PACKET:RECORD, repeatable")
+        if action in ("show", "score"):
+            ap.add_argument("--revision", type=int, help="Use a specific map revision")
     odds = commands.add_parser("odds-ledger")
     odds.add_argument("--from", dest="input", required=True)
     evidence = commands.add_parser("evidence", help="Capture a finding with tool-recorded timestamps")
@@ -587,6 +608,17 @@ def dispatch(args):
             return workbench.report(s, args.id, args.output, args.format, args.attachment, args.narrative)
         if args.action == "reveal":
             return workbench.reveal(s, args.id, args.vault, load(args.snapshot) if args.snapshot else None, args.skip_refresh)
+    if command == "condition-map":
+        if args.action == "new":
+            return condition_maps.create(s, args.name, args.target, args.forecaster)
+        if args.action == "split":
+            return condition_maps.split(s, args.name, args.path, args.question, args.expected_revision)
+        if args.action == "forecast":
+            return condition_maps.forecast(s, args.name, args.path, args.probability, args.reason,
+                                           evidence_references(args.evidence), args.expected_revision)
+        if args.action == "score":
+            return condition_maps.score(s, args.name, args.revision)
+        return condition_maps.show(s, args.name, args.revision)
     if command == "scenario":
         return calculate_scenario(load(args.input))
     if command == "odds-ledger":
@@ -768,11 +800,11 @@ def dispatch(args):
             require(not args.output, "Choose a portfolio run with --run before exporting a research task.")
             status = w.status()
             if status["runs"]:
-                message = "Use vorhersage status to select a run, then vorhersage next --run RUN_ID."
+                message = "Use predict status to select a run, then predict next --run RUN_ID."
             elif status["questions"]:
-                message = "Select a question from vorhersage status, then use vorhersage run start QUESTION_ID."
+                message = "Select a question from predict status, then use predict run start QUESTION_ID."
             else:
-                message = "Use vorhersage question add --help to define the first portfolio question."
+                message = "Use predict question add --help to define the first portfolio question."
             return {"mode": "portfolio", "question_count": len(status["questions"]),
                     "run_count": len(status["runs"]), "recommendation": message}
         if not defined:
@@ -886,6 +918,9 @@ def main(argv=None):
                 pass
             return
         data = dispatch(args)
+        if args.command == "condition-map" and args.action != "score" and not args.json:
+            print(condition_maps.render(data))
+            return
         if human_output(args):
             if args.command == "next" and data.get("mode") == "portfolio":
                 print(data["recommendation"])
@@ -916,11 +951,11 @@ def main(argv=None):
             return
         actions = []
         if args.command == "init" and data.get("question_id"):
-            actions.append({"argv": ["vorhersage", "--project", data["project"], "run", "start", data["question_id"]],
+            actions.append({"argv": ["predict", "--project", data["project"], "run", "start", data["question_id"]],
                             "mutates": True, "network": False})
         if isinstance(data, dict) and data.get("run_id") and (args.command in ("submit", "run")
                 or (args.command == "benchmark" and args.action == "start")):
-            actions.append({"argv": ["vorhersage", "--project", str(args.project.resolve()), "next", "--run", data["run_id"]], "mutates": False, "network": False})
+            actions.append({"argv": ["predict", "--project", str(args.project.resolve()), "next", "--run", data["run_id"]], "mutates": False, "network": False})
         print(json.dumps({"schema_version": "1", "status": "ok", "command": args.command,
                           "data": data, "warnings": data.get("warnings", []) if isinstance(data, dict) else [], "errors": [], "next_actions": actions}, indent=2, allow_nan=False))
     except (Error, OSError, ValueError, KeyError, TypeError, sqlite3.Error, subprocess.SubprocessError) as exc:

@@ -14,7 +14,7 @@ NAMES = ["GPT-6 Astra", "Opus 5", "Fable 5.1", "Gemini 3.1 Pro Preview"]
 def plot(out, data):
     import os
     import tempfile
-    os.environ.setdefault("MPLCONFIGDIR", str(Path(tempfile.gettempdir()) / "vorhersage-matplotlib"))
+    os.environ.setdefault("MPLCONFIGDIR", str(Path(tempfile.gettempdir()) / "predict-matplotlib"))
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt

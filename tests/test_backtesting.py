@@ -6,11 +6,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from vorhersage.backtesting import prepare_halawi, start_case, evaluate_replay, crowd_at
-from vorhersage.common import Error, digest, now
-from vorhersage.evaluation import evaluate
-from vorhersage.store import Store
-from vorhersage.workflow import Workflow
+from predict.backtesting import prepare_halawi, start_case, evaluate_replay, crowd_at
+from predict.common import Error, digest, now
+from predict.evaluation import evaluate
+from predict.store import Store
+from predict.workflow import Workflow
 from test_workflow import response
 
 ROOT = Path(__file__).resolve().parents[1]

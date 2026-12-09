@@ -2,8 +2,8 @@
 # Fictional documentation walkthrough; no network or model calls.
 set -euo pipefail
 
-forecast_project=$(mktemp -d "${TMPDIR:-/tmp}/vorhersage-guide.XXXXXX")
-vf() { vorhersage --project "$forecast_project" "$@"; }
+forecast_project=$(mktemp -d "${TMPDIR:-/tmp}/predict-guide.XXXXXX")
+vf() { predict --project "$forecast_project" "$@"; }
 json_field() {
   python -c 'import json,sys; print(json.load(sys.stdin)["data"][sys.argv[1]])' "$1"
 }

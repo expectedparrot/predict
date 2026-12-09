@@ -10,10 +10,10 @@ from zoneinfo import ZoneInfo
 OUT=Path(__file__).resolve().parent
 ROOT=OUT.parent
 sys.path.insert(0,str(ROOT/'src'))
-from vorhersage.store import Store
-from vorhersage.workflow import Workflow
-from vorhersage import timeline,timeline_reports
-from vorhersage.evidence import validate_packet
+from predict.store import Store
+from predict.workflow import Workflow
+from predict import timeline,timeline_reports
+from predict.evidence import validate_packet
 
 def load(n):return json.loads((OUT/n).read_text())
 def save(n,x):(OUT/n).write_text(json.dumps(x,indent=2,ensure_ascii=False)+'\n')

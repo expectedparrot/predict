@@ -4,7 +4,7 @@ from math import isclose, sqrt
 from statistics import mean
 
 from batch import CONDITIONS, MODELS, OUT, verify_seals
-from vorhersage.common import digest, load, time
+from predict.common import digest, load, time
 
 
 def main():

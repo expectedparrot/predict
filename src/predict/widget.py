@@ -51,7 +51,7 @@ def render(data):
 
 TEMPLATE = r'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Vorhersage · Odds ledger</title>
+<title>Predict · Odds ledger</title>
 <style>
 :root{color-scheme:light;--ink:#182c36;--muted:#526875;--accent:#006d77;--line:#cbdad9}
 *{box-sizing:border-box}body{margin:0;background:#f4f7f4;color:var(--ink);font:16px/1.55 system-ui,sans-serif}
@@ -67,7 +67,7 @@ input[type=checkbox]{accent-color:var(--accent)}label{cursor:pointer}button{back
 pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}summary{cursor:pointer}output{font-variant-numeric:tabular-nums}
 @media(max-width:720px){.columns,.stats{grid-template-columns:1fr}main{padding:24px 16px}.card{padding:18px}}
 </style></head><body><main>
-<div class="eyebrow">Vorhersage / Declared odds ledger</div><h1 id="question"></h1>
+<div class="eyebrow">Predict / Declared odds ledger</div><h1 id="question"></h1>
 <p class="muted" id="identity"></p>
 <div class="stats"><section class="card"><div class="eyebrow">Issued forecast · fixed</div><div class="number" id="issued"></div><small id="basis"></small></section>
 <section class="card" aria-live="polite"><div class="eyebrow">Explored posterior</div><div class="number" id="posterior"></div><small id="comparison"></small></section></div>

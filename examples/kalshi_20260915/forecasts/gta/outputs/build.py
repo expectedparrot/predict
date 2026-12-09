@@ -3,10 +3,10 @@ Uses frozen research, never browses; refuses an existing project/output seal.
 Default paths are for original issuance; use fresh alternate paths for replay.
 """
 import argparse,copy,datetime,hashlib,json,math,pathlib,sqlite3
-from vorhersage import timeline,timeline_reports
-from vorhersage.store import Store
-from vorhersage.workflow import Workflow
-from vorhersage.evidence import validate_packet
+from predict import timeline,timeline_reports
+from predict.store import Store
+from predict.workflow import Workflow
+from predict.evidence import validate_packet
 HERE=pathlib.Path(__file__).resolve().parent
 ROOT=HERE.parent
 ap=argparse.ArgumentParser();ap.add_argument('--project',default=str(ROOT/'project'));ap.add_argument('--out',default=str(HERE));args=ap.parse_args()

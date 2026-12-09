@@ -7,7 +7,7 @@ from collections import Counter
 from pathlib import Path
 
 from edsl import Results
-from vorhersage.common import digest
+from predict.common import digest
 
 
 def read(path):

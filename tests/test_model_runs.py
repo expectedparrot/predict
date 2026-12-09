@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from vorhersage.common import Error, digest
+from predict.common import Error, digest
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("forecast_model_example", ROOT / "examples/backtesting/model_runs.py")

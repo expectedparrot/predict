@@ -54,7 +54,7 @@ class Store:
 
     @contextmanager
     def connect(self, write=False):
-        require(self.path.exists(), "Project is not initialized; run vorhersage init.", "uninitialized_project")
+        require(self.path.exists(), "Project is not initialized; run predict init.", "uninitialized_project")
         uri = self.path.as_uri() + ("?mode=rw" if write else "?mode=ro")
         c = sqlite3.connect(uri, uri=True, timeout=10)
         c.row_factory = sqlite3.Row

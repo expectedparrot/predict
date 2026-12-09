@@ -78,11 +78,11 @@ have been submitted. A new session is needed for a different conditioning world.
 ## Events and usage
 
 ```bash
-vorhersage --project PROJECT schema session_event
-vorhersage --project PROJECT schema session_attempt_result
-vorhersage --project PROJECT session event SESSION_ID --from event.json
-vorhersage --project PROJECT session show SESSION_ID
-vorhersage --project PROJECT session audit SESSION_ID
+predict --project PROJECT schema session_event
+predict --project PROJECT schema session_attempt_result
+predict --project PROJECT session event SESSION_ID --from event.json
+predict --project PROJECT session show SESSION_ID
+predict --project PROJECT session audit SESSION_ID
 ```
 
 Every event has `expected_revision`, `idempotency_key`, `kind`, and a typed
@@ -109,7 +109,7 @@ to avoid counting the same shared work twice. `searches` counts tool attempts,
 including page reads, in this contract. Polling a waiting receipt does not create
 another model/tool attempt. Cache hits still count as attempted operations and can
 report zero billed cost. Provider-internal retries must be reflected by the worker
-if available; Vorhersage cannot independently meter them.
+if available; Predict cannot independently meter them.
 
 Unknown usage is `null`, never zero. It blocks new paid attempts and finalization
 until reconciled. Reported totals include failed and superseded work. Budgets stop
@@ -138,7 +138,7 @@ inferring them from requested settings or token counts.
 ## Worker protocol and recovery
 
 ```bash
-vorhersage --project PROJECT session run SESSION_ID --max-steps 1
+predict --project PROJECT session run SESSION_ID --max-steps 1
 ```
 
 Workers receive one JSON object on stdin:
@@ -196,11 +196,11 @@ workers remain trusted subprocesses and must be isolated externally when needed.
 ## Whole-session studies, reports, and scoring
 
 ```bash
-vorhersage --project PROJECT schema session_study
-vorhersage --project PROJECT session-study add --from study.json
-vorhersage --project PROJECT session-study run STUDY_ID --max-steps 20
-vorhersage --project PROJECT session-study status STUDY_ID
-vorhersage --project PROJECT session-study report STUDY_ID --output comparison.html
+predict --project PROJECT schema session_study
+predict --project PROJECT session-study add --from study.json
+predict --project PROJECT session-study run STUDY_ID --max-steps 20
+predict --project PROJECT session-study status STUDY_ID
+predict --project PROJECT session-study report STUDY_ID --output comparison.html
 ```
 
 A study freezes a session template, named arms (configuration and execution
@@ -221,10 +221,10 @@ supports descriptive comparisons; it does not make different evidence/settings
 equivalent or establish causality.
 
 ```bash
-vorhersage --project PROJECT session-study evaluate STUDY_ID \
+predict --project PROJECT session-study evaluate STUDY_ID \
   --cutoff FORECAST_CUTOFF --resolution-as-of RESOLUTION_SNAPSHOT
-vorhersage --project PROJECT session evaluate --from evaluation-policy.json
-vorhersage distribution-score --from distribution.json
+predict --project PROJECT session evaluate --from evaluation-policy.json
+predict distribution-score --from distribution.json
 ```
 
 Session evaluation uses only unconditional cells and recorded resolutions. It

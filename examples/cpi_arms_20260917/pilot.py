@@ -11,13 +11,13 @@ from datetime import timedelta
 from pathlib import Path
 from statistics import mean, pstdev
 
-from vorhersage import experiments
-from vorhersage.common import digest, load, now, require, time
-from vorhersage.evidence import capture_bundle
-from vorhersage.schemas import check
-from vorhersage.scenarios import calculate as calculate_scenarios
-from vorhersage.store import Store
-from vorhersage.workflow import Workflow
+from predict import experiments
+from predict.common import digest, load, now, require, time
+from predict.evidence import capture_bundle
+from predict.schemas import check
+from predict.scenarios import calculate as calculate_scenarios
+from predict.store import Store
+from predict.workflow import Workflow
 
 HERE = Path(__file__).resolve().parent
 SOURCE = HERE / "source"

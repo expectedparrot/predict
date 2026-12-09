@@ -1,4 +1,4 @@
-# Vorhersage: a forecasting workbench for agents
+# Predict: a forecasting workbench for agents
 
 **Implementation update, September 9, 2026:** version 0.1 now implements the
 binary workflow, Epiq packets, review/revisions, monitoring, resolution and
@@ -19,7 +19,7 @@ synthesis, annotated sources, and an evidence-based evaluation agenda.
 See [the executable workflow proposal](WORKFLOW.md) for task schemas, state
 transitions, algorithms, and the agent's repeated `next`/submit interaction.
 
-Vorhersage helps an agent turn a question and researched evidence into a
+Predict helps an agent turn a question and researched evidence into a
 probability, preserve revisions, and learn from resolved outcomes. The agent
 researches and exercises judgment. The package maintains the record, checks
 consistency, performs calculations, and supplies the next useful task.
@@ -107,23 +107,23 @@ command as an immediately executable action.
 Illustrative command sequence, assuming the agent has authored the input files:
 
 ```bash
-vorhersage init ./forecast-study
-vorhersage --project ./forecast-study question add --from question.json
-vorhersage --project ./forecast-study evidence add --from evidence.json
-vorhersage --project ./forecast-study snapshot create --from snapshot.json
-vorhersage --project ./forecast-study analysis add --from analysis.json
-vorhersage --project ./forecast-study review add --from review.json
-vorhersage --project ./forecast-study forecast issue --from forecast.json
-vorhersage --project ./forecast-study next
-vorhersage --project ./forecast-study report context --question q_bill
+predict init ./forecast-study
+predict --project ./forecast-study question add --from question.json
+predict --project ./forecast-study evidence add --from evidence.json
+predict --project ./forecast-study snapshot create --from snapshot.json
+predict --project ./forecast-study analysis add --from analysis.json
+predict --project ./forecast-study review add --from review.json
+predict --project ./forecast-study forecast issue --from forecast.json
+predict --project ./forecast-study next
+predict --project ./forecast-study report context --question q_bill
 ```
 
 Later, as new evidence arrives or the question resolves:
 
 ```bash
-vorhersage --project ./forecast-study forecast revise f_initial --from revision.json
-vorhersage --project ./forecast-study resolution add --from resolution.json
-vorhersage --project ./forecast-study evaluate --from evaluation-policy.json
+predict --project ./forecast-study forecast revise f_initial --from revision.json
+predict --project ./forecast-study resolution add --from resolution.json
+predict --project ./forecast-study evaluate --from evaluation-policy.json
 ```
 
 `next` should distinguish actionable work from waiting: an issued forecast with
@@ -197,7 +197,7 @@ question identities and distinguish failures from substantive answers.
 Use portable artifacts to compose with Flyvbjerg, Epiq, Premortem, and Raiffa.
 The [Patriots Epiq adapter](examples/patriots_2027/EPIQ_INTEGRATION.md) now tests
 this boundary: shared research lives in Epiq, and a frozen packet supplies exact
-inputs to Vorhersage's forecast state. It uses the CLI without direct SQL writes.
+inputs to Predict's forecast state. It uses the CLI without direct SQL writes.
 Start with simple file contracts rather than making all four packages mandatory
 dependencies. Rich benchmark execution, numeric distributions, and automatic
 recalibration can follow after the basic forecasting record is useful.

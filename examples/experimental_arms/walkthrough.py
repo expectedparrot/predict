@@ -7,10 +7,10 @@ from datetime import timedelta
 from itertools import product
 from pathlib import Path
 
-from vorhersage import experiments
-from vorhersage.common import now, time
-from vorhersage.evidence import capture_finding
-from vorhersage.workflow import Workflow
+from predict import experiments
+from predict.common import now, time
+from predict.evidence import capture_finding
+from predict.workflow import Workflow
 
 
 def main(directory):

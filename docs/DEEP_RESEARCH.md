@@ -105,7 +105,7 @@ Wide sensitivity ranges disclose uncertainty but do not substitute for evidence.
 An unfinished ordinary run can increase its total ceilings:
 
 ```bash
-vorhersage budget --project PROJECT --max-searches 90 --max-extra-tasks 12 \
+predict budget --project PROJECT --max-searches 90 --max-extra-tasks 12 \
   --reason "Verify missing outcomes and search nearby repair classes"
 ```
 

@@ -1,8 +1,8 @@
 """Freeze nominations and analysis before requesting any evaluation quotes."""
 import json
 from pathlib import Path
-from vorhersage.common import digest, now
-from vorhersage.market_screen import POLICY
+from predict.common import digest, now
+from predict.market_screen import POLICY
 
 HERE = Path(__file__).resolve().parent
 picks = [

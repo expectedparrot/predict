@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reproduce the September 2026 AIRO panel using Vorhersage, without model calls."""
+"""Reproduce the September 2026 AIRO panel using Predict, without model calls."""
 
 import argparse
 import calendar
@@ -12,10 +12,10 @@ from collections import Counter, defaultdict
 from datetime import date
 from pathlib import Path
 
-from vorhersage import sessions
-from vorhersage.common import canonical, now, require
-from vorhersage.relations import add as add_relation
-from vorhersage.workflow import Workflow
+from predict import sessions
+from predict.common import canonical, now, require
+from predict.relations import add as add_relation
+from predict.workflow import Workflow
 
 HERE = Path(__file__).resolve().parent
 RUN = "2026-09-10T2141Z"

@@ -22,7 +22,7 @@ TEX=r'''\documentclass[11pt]{article}
 \captionsetup{font=small,labelfont=bf}
 \setlength{\parskip}{4pt}
 \title{Stable Disagreement with Markets:\\Research and Repeated Forecasts on New Contracts}
-\author{Vorhersage experimental series}
+\author{Predict experimental series}
 \date{September 18, 2026 (New York)}
 \begin{document}
 \maketitle
@@ -196,7 +196,7 @@ No significance claims or population confidence intervals are made here.
 
 \appendix
 \section{Package changes and operational record}
-Two dependency-free Python helpers were added to Vorhersage. The versioned
+Two dependency-free Python helpers were added to Predict. The versioned
 \path{market_screen.screen_market_mentions} returns lexical audit flags.
 Narrow, complete denials of using market information are labeled
 \texttt{denials\_only}; qualified denials and other mentions require a recorded

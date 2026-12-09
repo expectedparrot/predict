@@ -18,9 +18,9 @@ the complete offline CLI example into a **new** directory:
 ## 1. Browse without seeing prices
 
 ```bash
-vorhersage workbench browse --venue kalshi --series KXRATECUT --limit 5
-vorhersage workbench browse --venue polymarket --query election --pages 3 --limit 5
-vorhersage workbench inspect --venue kalshi --market KXRATECUT-26DEC31
+predict workbench browse --venue kalshi --series KXRATECUT --limit 5
+predict workbench browse --venue polymarket --query election --pages 3 --limit 5
+predict workbench inspect --venue kalshi --market KXRATECUT-26DEC31
 ```
 
 Kalshi accepts a series filter; Polymarket discovery starts with markets ordered
@@ -42,13 +42,13 @@ Use a fresh research project. The evaluator directory must be separate and canno
 be inside, or contain, the research project:
 
 ```bash
-vorhersage init /tmp/case-research
-vorhersage --project /tmp/case-research question add --from question.json
-vorhersage --project /tmp/case-research workbench start \
+predict init /tmp/case-research
+predict --project /tmp/case-research question add --from question.json
+predict --project /tmp/case-research workbench start \
   --from start.json --vault /tmp/case-evaluator
 ```
 
-Use `vorhersage schema question` for the ordinary question specification. Check
+Use `predict schema question` for the ordinary question specification. Check
 the exchange's complete rules and source documents, then write the precise event
 deadline yourself. Trading close, administrative settlement, and event deadline
 can differ. In particular, Polymarket's `endDate` can be a midnight date marker
@@ -89,8 +89,8 @@ Historical quotes cannot be relabeled as fresh targets through this option.
 ## 3. Give the researcher a clean input
 
 ```bash
-vorhersage --project /tmp/case-research workbench export CASE_ID --output researcher-input.json
-vorhersage --project /tmp/case-research workbench show CASE_ID
+predict --project /tmp/case-research workbench export CASE_ID --output researcher-input.json
+predict --project /tmp/case-research workbench show CASE_ID
 ```
 
 Start a fresh model context with the exported input and access to the research
@@ -126,7 +126,7 @@ Every journal submission has the same envelope:
 ```
 
 ```bash
-vorhersage --project /tmp/case-research workbench submit CASE_ID --from initial.json
+predict --project /tmp/case-research workbench submit CASE_ID --from initial.json
 ```
 
 The 50% above is an example, not a required starting probability. If research has
@@ -151,9 +151,9 @@ Only one research plan can be pending. Research happens outside the package usin
 the agent's tools; import findings with the existing evidence interface:
 
 ```bash
-vorhersage --project /tmp/case-research research capture --from findings.json
-vorhersage schema research_bundle
-vorhersage schema workbench_checkpoint
+predict --project /tmp/case-research research capture --from findings.json
+predict schema research_bundle
+predict schema workbench_checkpoint
 ```
 
 Then submit `kind: checkpoint`, including:
@@ -206,9 +206,9 @@ during research update the report's eligibility label without altering forecasts
 The coordinator then runs:
 
 ```bash
-vorhersage --project /tmp/case-research workbench reveal CASE_ID --vault /tmp/case-evaluator
-vorhersage --project /tmp/case-research workbench report CASE_ID --output comparison.html
-vorhersage --project /tmp/case-research workbench report CASE_ID --output report.tex
+predict --project /tmp/case-research workbench reveal CASE_ID --vault /tmp/case-evaluator
+predict --project /tmp/case-research workbench report CASE_ID --output comparison.html
+predict --project /tmp/case-research workbench report CASE_ID --output report.tex
 ```
 
 These are full research reports, including the question, contract, journal, linked
@@ -246,21 +246,21 @@ reflections are labeled as such; a revealed case cannot be exported as a new bli
 case. Further exploratory reasoning is useful, but test any method change on a
 new live question whose target has not been revealed.
 
-All payloads are discoverable with `vorhersage schema workbench_NAME`. The market
+All payloads are discoverable with `predict schema workbench_NAME`. The market
 workbench stores its own checkpoints rather than manufacturing issued ordinary
 forecasts or resolutions. Existing forecasting workflows can be used alongside it
 and their artifacts linked to checkpoints.
 
 ## 7. Screen output mentions and evaluate repeated calls
 
-The optional Python helper `vorhersage.market_screen.screen_market_mentions`
+The optional Python helper `predict.market_screen.screen_market_mentions`
 uses the versioned policy `market-mentions-v2`. It retains an audit flag for a
 complete denial such as “No prediction-market odds were used” without treating
 that sentence as affirmative evidence of exposure. Other references, including
 qualified denials and quoted prices, return `review_required`.
 
 ```python
-from vorhersage.market_screen import screen_market_mentions
+from predict.market_screen import screen_market_mentions
 
 screening = screen_market_mentions("No prediction-market odds were used.")
 assert screening["status"] == "denials_only"
@@ -272,11 +272,11 @@ and finish review before revealing targets. Source screening remains stricter:
 the denial exception is for forecast prose, not permission to ingest market
 sources. Existing studies retain their registered acceptance rules.
 
-`vorhersage.market_evaluation.score_draws` distinguishes the mean loss of repeated
+`predict.market_evaluation.score_draws` distinguishes the mean loss of repeated
 calls from the loss of their average forecast:
 
 ```python
-from vorhersage.market_evaluation import score_draws
+from predict.market_evaluation import score_draws
 
 scores = score_draws([0.0, 1.0], 0.5, bid=0.49, ask=0.51)
 assert scores["mean_draw_absolute_error_pp"] == 50.0

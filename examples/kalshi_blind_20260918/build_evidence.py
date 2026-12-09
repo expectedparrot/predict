@@ -4,7 +4,7 @@ import json
 from datetime import datetime, timezone
 
 from study import OUT, load, source_text, source_url, write
-from vorhersage.evidence import capture_bundle
+from predict.evidence import capture_bundle
 
 
 def direct(name, title, excerpt):

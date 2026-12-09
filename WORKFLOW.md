@@ -1,11 +1,11 @@
 # A forecasting workflow an agent can operate
 
 **Implementation update, September 9, 2026:** the general binary workflow now
-exists in `src/vorhersage/`. The [agent guide](docs/AGENT_GUIDE.md) describes the
+exists in `src/predict/`. The [agent guide](docs/AGENT_GUIDE.md) describes the
 implemented schemas, CLI, live/fixed cutoffs and lifecycle. The proposal below
 remains a design record, including interfaces that differ from version 0.1.
 
-Proposal, September 9, 2026. This specifies behavior for Vorhersage; the CLI and
+Proposal, September 9, 2026. This specifies behavior for Predict; the CLI and
 schemas below are not implemented. It extends [DESIGN.md](DESIGN.md) and the
 [superforecasting notes](SUPERFORECASTING.md).
 
@@ -16,7 +16,7 @@ observations. It is a standalone prototype, not the proposed package CLI.
 ## Operating contract
 
 The agent repeatedly asks for the next task, reads its exact inputs, produces a
-typed result, and submits it. Vorhersage validates and stores the result, performs
+typed result, and submits it. Predict validates and stores the result, performs
 the applicable calculations, and determines what is actionable next.
 
 Each task must name its purpose, required inputs, output schema, completion
@@ -136,9 +136,9 @@ An illustrative research task response:
 The eventual interface should support this proposed interaction:
 
 ```text
-vorhersage next --run RUN_ID
-vorhersage schema research_result.v1
-vorhersage task submit --run RUN_ID --task TASK_ID --from result.json
+predict next --run RUN_ID
+predict schema research_result.v1
+predict task submit --run RUN_ID --task TASK_ID --from result.json
 ```
 
 The driving agent owns that loop and performs the research or judgment requested.

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run the README's fictional app-launch forecast through the public CLI.
 
-Python standard library only. Requires an installed vorhersage executable.
+Python standard library only. Requires an installed predict executable.
 All evidence and probabilities are authored teaching inputs, not real research.
 """
 import argparse
@@ -18,7 +18,7 @@ def run(project, executable):
     if project.exists():
         raise SystemExit(f'Choose a new directory; {project} already exists.')
     if not shutil.which(executable):
-        raise SystemExit('Install vorhersage first, or pass --cli /path/to/vorhersage.')
+        raise SystemExit('Install predict first, or pass --cli /path/to/predict.')
     project.mkdir(parents=True)
     (project / 'inputs').mkdir()
     (project / 'receipts').mkdir()
@@ -158,6 +158,6 @@ def run(project, executable):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('project', type=Path, help='New output directory; existing directories are refused.')
-    parser.add_argument('--cli', default='vorhersage', help='Installed CLI executable (default: vorhersage on PATH).')
+    parser.add_argument('--cli', default='predict', help='Installed CLI executable (default: predict on PATH).')
     args = parser.parse_args()
     run(args.project, args.cli)

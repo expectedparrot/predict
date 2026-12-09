@@ -12,7 +12,7 @@ From the repository root:
 ```
 
 Use a new directory. The driver refuses to overwrite its input folder or an
-existing Vorhersage project. Alternatively, inspect the already generated
+existing Predict project. Alternatively, inspect the already generated
 [summary](output/summary.json), [evaluation](output/evaluation.json), and
 [first question's report](output/factory_east_report.json).
 

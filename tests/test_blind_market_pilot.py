@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from vorhersage.common import digest
+from predict.common import digest
 
 SPEC = importlib.util.spec_from_file_location("blind_market_pilot", Path(__file__).resolve().parents[1] / "examples/kalshi_blind_20260918/study.py")
 pilot = importlib.util.module_from_spec(SPEC)

@@ -8,12 +8,12 @@ from pathlib import Path
 from unittest.mock import patch
 from urllib.error import HTTPError, URLError
 
-from vorhersage import research
-from vorhersage.cli import main
-from vorhersage.common import Error
-from vorhersage.evidence import validate_packet
-from vorhersage.store import Store
-from vorhersage.workflow import Workflow, verify_refs
+from predict import research
+from predict.cli import main
+from predict.common import Error
+from predict.evidence import validate_packet
+from predict.store import Store
+from predict.workflow import Workflow, verify_refs
 
 
 class ResearchTests(unittest.TestCase):
@@ -35,7 +35,7 @@ class ResearchTests(unittest.TestCase):
             main(["--project", str(self.project), *args])
         return json.loads(output.getvalue())["data"]
 
-    @patch("vorhersage.research.urlopen")
+    @patch("predict.research.urlopen")
     def test_exa_search_persisted_and_offline_reuse(self, network):
         network.return_value = self.response({"results": [{"url": "https://example.com", "title": "Report"}],
                                              "requestId": "request-1", "costDollars": {"total": 0.005}})
@@ -54,7 +54,7 @@ class ResearchTests(unittest.TestCase):
         self.assertNotIn("test-exa-secret", json.dumps(saved))
         self.assertTrue(Workflow(self.project).doctor()["ok"])
 
-    @patch("vorhersage.research.urlopen")
+    @patch("predict.research.urlopen")
     def test_firecrawl_to_evidence_packet(self, network):
         network.return_value = self.response({"success": True, "data": {"markdown": "# Report\nService begins on Monday.",
             "metadata": {"title": "Launch", "sourceURL": "https://example.com/launch", "statusCode": 200}}})
@@ -83,7 +83,7 @@ class ResearchTests(unittest.TestCase):
         with self.assertRaisesRegex(Error, "sources come from"):
             research.capture(self.project, [saved["id"]], spec)
 
-    @patch("vorhersage.research.urlopen")
+    @patch("predict.research.urlopen")
     def test_other_provider_operations(self, network):
         network.return_value = self.response({"success": True, "data": {"web": [{"url": "https://example.com", "markdown": "Page text"}]}})
         saved = research.search(self.project, "report", provider="firecrawl", include_content=True)
@@ -100,7 +100,7 @@ class ResearchTests(unittest.TestCase):
         research.search(self.project, "report", include_content=True)
         self.assertEqual(json.loads(network.call_args.args[0].data)["contents"], {"text": True})
 
-    @patch("vorhersage.research.urlopen")
+    @patch("predict.research.urlopen")
     def test_empty_and_unsuccessful_results_are_retained(self, network):
         network.return_value = self.response({"results": []})
         self.assertEqual(research.search(self.project, "obscure")["sources"], [])
@@ -118,7 +118,7 @@ class ResearchTests(unittest.TestCase):
         self.assertEqual(saved["sources"][0]["capture"]["method"], "discovery")
         self.assertTrue(saved["warnings"])
 
-    @patch("vorhersage.research.urlopen")
+    @patch("predict.research.urlopen")
     def test_snapshot_search_and_fetch_keep_real_times_and_support_replay(self, network):
         cutoff = "2026-05-15T00:00:00+00:00"
         response = {"results": [{"url": "https://example.com", "title": "Plan", "text": "Launch is planned for August."}]}
@@ -160,7 +160,7 @@ class ResearchTests(unittest.TestCase):
                     validate_packet(bad)
         self.assertTrue(Workflow(self.project).doctor()["ok"])
 
-    @patch("vorhersage.research.urlopen")
+    @patch("predict.research.urlopen")
     def test_snapshot_rejects_live_provider_invalid_dates_and_missing_content(self, network):
         for kwargs in ({"provider": "firecrawl", "snapshot_as_of": "2026-05-01T00:00:00Z"},
                        {"snapshot_as_of": "2026-05-01"}, {"snapshot_as_of": "2999-01-01T00:00:00Z"}):
@@ -176,7 +176,7 @@ class ResearchTests(unittest.TestCase):
         self.assertTrue(saved["warnings"])
         network.assert_called_once()
 
-    @patch("vorhersage.research.urlopen")
+    @patch("predict.research.urlopen")
     def test_validation_precedes_network(self, network):
         for kwargs in ({"limit": 0}, {"limit": True}, {"provider": "other"}, {"timeout": float("nan")}, {"question": "unknown"}):
             with self.subTest(kwargs=kwargs), self.assertRaises(Error):
@@ -190,7 +190,7 @@ class ResearchTests(unittest.TestCase):
             research.search(self.project, "test")
         network.assert_not_called()
 
-    @patch("vorhersage.research.urlopen")
+    @patch("predict.research.urlopen")
     def test_errors_are_sanitized_and_never_retried(self, network):
         errors = [HTTPError("https://api.exa.ai/search", 429, "test-exa-secret", {}, io.BytesIO(b"test-exa-secret")),
                   URLError("test-exa-secret"), TimeoutError("test-exa-secret")]
@@ -203,7 +203,7 @@ class ResearchTests(unittest.TestCase):
             network.assert_called_once()
         self.assertEqual(research.list_retrievals(self.project), [])
 
-    @patch("vorhersage.research.urlopen")
+    @patch("predict.research.urlopen")
     def test_malformed_and_oversized_responses(self, network):
         for response in (b"not json", b"[]", b'{"results":null}', b'{"error":"test-exa-secret"}', b'{"results":[],"cost":NaN}'):
             network.return_value = io.BytesIO(response)

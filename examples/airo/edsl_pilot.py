@@ -11,10 +11,10 @@ import json
 import math
 from pathlib import Path
 
-from vorhersage.common import canonical, digest, load, now, probability, require, time
-from vorhersage import sessions
-from vorhersage.relations import add as add_relation
-from vorhersage.workflow import Workflow
+from predict.common import canonical, digest, load, now, probability, require, time
+from predict import sessions
+from predict.relations import add as add_relation
+from predict.workflow import Workflow
 
 import reproduce as airo
 
@@ -724,7 +724,7 @@ def render_pilot(output, summary, panel, mapping, conditions):
     import csv
     import os
     import tempfile
-    os.environ.setdefault("MPLCONFIGDIR", str(Path(tempfile.gettempdir()) / "vorhersage-matplotlib"))
+    os.environ.setdefault("MPLCONFIGDIR", str(Path(tempfile.gettempdir()) / "predict-matplotlib"))
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -788,7 +788,7 @@ def render_pilot(output, summary, panel, mapping, conditions):
              "The pilot model, date, search provider, and transport differ. We supplied no original forecast probabilities or panel outputs as model inputs; "
              "independently retrieved sources could still discuss other forecasts.", "",
              "Model's final rationale:", "", summary["rationale"], "",
-             f"Vorhersage recorded **{summary['coherence_violations']} coherence violations in {summary['coherence_comparisons']:,} comparisons** across all conditions. "
+             f"Predict recorded **{summary['coherence_violations']} coherence violations in {summary['coherence_comparisons']:,} comparisons** across all conditions. "
              "Probabilities are retained without repair; the different-window BRACKET comparisons are excluded. "
              "See [the audit](coherence.json).", "",
              "The EDSL adapter passes the complete instrument and accumulated transcript on every turn. A JSON action bridge executes the model's requested searches and page reads. "

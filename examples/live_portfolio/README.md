@@ -15,8 +15,8 @@ No probabilities have been issued. The [saved queue](project/research_queue.json
 contains each question and run ID. Begin from the repository root:
 
 ```bash
-.venv/bin/vorhersage --project examples/live_portfolio/project status
-.venv/bin/vorhersage --project examples/live_portfolio/project next --run run_48418f18ff3848d497a5
+.venv/bin/predict --project examples/live_portfolio/project status
+.venv/bin/predict --project examples/live_portfolio/project next --run run_48418f18ff3848d497a5
 ```
 
 That run begins with the playoff question's prior. The subsequent tasks require

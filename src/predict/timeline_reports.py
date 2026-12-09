@@ -34,7 +34,7 @@ def render(data):
 
 TEMPLATE = r'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Vorhersage · Deadline model</title><style>
+<title>Predict · Deadline model</title><style>
 :root{color-scheme:light;--ink:#19333f;--muted:#566c76;--line:#cfddd9;--accent:#096f72}
 *{box-sizing:border-box}body{margin:0;background:#f4f7f4;color:var(--ink);font:16px/1.5 system-ui,sans-serif}
 main{max-width:1180px;margin:auto;padding:38px 24px}h1{font-size:clamp(26px,4vw,42px);line-height:1.2}h2{font-size:21px}
@@ -50,7 +50,7 @@ select{font:inherit;padding:8px;max-width:100%;border:1px solid var(--line);bord
 .deadline{position:absolute;height:14px;border-left:2px solid #aa3c27;top:0}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}
 summary{cursor:pointer}.id{overflow-wrap:anywhere} @media(max-width:600px){main{padding:20px 14px}.models{grid-template-columns:1fr}}
 </style></head><body><main>
-<div class="eyebrow">Vorhersage / Milestones and deadlines</div><h1 id="title"></h1><p id="contract" class="muted"></p>
+<div class="eyebrow">Predict / Milestones and deadlines</div><h1 id="title"></h1><p id="contract" class="muted"></p>
 <p id="issued" class="notice" hidden></p>
 <p class="notice">Scenarios are explicit joint assumptions. Unweighted cases show possible schedules; their success fraction is not a forecast probability.</p>
 <div id="summary" class="models"></div>

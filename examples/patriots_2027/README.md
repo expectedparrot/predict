@@ -1,7 +1,7 @@
 # Patriots winning the Super Bowl in 2027: workflow simulation
 
 The [general package regression](package_output/package_report.json) now runs the
-researched judgments through Vorhersage 0.1 and its generic Epiq adapter. Reproduce
+researched judgments through Predict 0.1 and its generic Epiq adapter. Reproduce
 it with `.venv/bin/python examples/patriots_2027/package_replay.py /tmp/new-patriots-package
 --epiq-source ../epiq/epiq/src` from the repository root. It preserves the 6.048%
 estimate in retrospective mode; the original examples below remain unchanged.

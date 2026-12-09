@@ -1,6 +1,6 @@
 """Prepare dated synthetic tutorial inputs; forecasting/execution use the CLI.
 
-Run from an environment with this Vorhersage checkout installed. This helper only
+Run from an environment with this Predict checkout installed. This helper only
 writes input JSON and reads saved receipts/session records; it makes no model calls.
 """
 import argparse
@@ -50,8 +50,8 @@ def prepare(stage, project):
                            "worker": {**worker, "config": {"probability": p}}}} for name, p in [("a", .25), ("b", .75)]]}
         paths = [write(project, "study.json", study)]
     else:
-        from vorhersage import sessions, session_studies
-        from vorhersage.store import Store
+        from predict import sessions, session_studies
+        from predict.store import Store
         store = Store(project)
         study_id = json.loads((project / "study-result.json").read_text())["data"]["study_id"]
         trials = session_studies.status(store, study_id)["trials"]

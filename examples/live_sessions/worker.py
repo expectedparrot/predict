@@ -3,7 +3,7 @@ import json
 import sys
 from datetime import datetime, timezone
 
-from vorhersage.evidence import validate_packet
+from predict.evidence import validate_packet
 
 
 def answer(request):

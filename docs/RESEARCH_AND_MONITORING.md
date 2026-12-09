@@ -16,7 +16,7 @@ prior. The first submitted task records `prior_record` with its actual timestamp
 the declared status, and a timing label. Issued forecasts carry that record.
 
 `not_started` means an agent attestation, not independent proof about activity
-outside Vorhersage. If research preceded registration, use `completed` even when
+outside Predict. If research preceded registration, use `completed` even when
 the next workflow task is named `prior`. Do not reconstruct a fictitious update.
 
 ## Capture and inspect evidence
@@ -85,7 +85,7 @@ Epiq remains the preferred shared factual store. `epiq freeze` now retains captu
 provenance, support locations, review metadata, source type and locator from its
 lineage. Derived/model claims are marked inference; other legacy claims remain
 unclassified. Epiq capture metadata is retained as metadata, without claiming
-that Vorhersage downloaded or independently verified the original page body.
+that Predict downloaded or independently verified the original page body.
 `epiq check` also detects lineage/support/review changes, not only changed values.
 
 ## Optional scenario mixtures
@@ -208,12 +208,12 @@ worker can supply that discovery/collection step. Both adapters may be combined.
 Commands:
 
 ```bash
-vorhersage --project PROJECT watch tick --id WATCH_ID
-vorhersage --project PROJECT watch tick --id WATCH_ID --force
-vorhersage --project PROJECT watch run --interval 30
-vorhersage --project PROJECT watch run --cycles 1
-vorhersage --project PROJECT watch list
-vorhersage --project PROJECT watch disable WATCH_ID
+predict --project PROJECT watch tick --id WATCH_ID
+predict --project PROJECT watch tick --id WATCH_ID --force
+predict --project PROJECT watch run --interval 30
+predict --project PROJECT watch run --cycles 1
+predict --project PROJECT watch list
+predict --project PROJECT watch disable WATCH_ID
 ```
 
 `tick` is suitable for an external scheduler. `run` emits a JSON line per polling

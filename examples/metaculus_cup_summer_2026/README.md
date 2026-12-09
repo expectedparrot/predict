@@ -1,6 +1,6 @@
 # Summer 2026 Metaculus Cup: historical research experiment
 
-Use Vorhersage on the [Summer 2026 Cup](https://www.metaculus.com/tournament/metaculus-cup-summer-2026/?page=3),
+Use Predict on the [Summer 2026 Cup](https://www.metaculus.com/tournament/metaculus-cup-summer-2026/?page=3),
 with Exa Snapshot supplying evidence as of each simulated forecast date.
 The provisional scope is the whole tournament, with a cutoff seven days after
 each question opened. These defaults are recorded in [protocol.json](protocol.json).
@@ -79,7 +79,7 @@ case; never move its cutoff later just to find evidence.
 ```
 
 This creates hashed `agent/cases.json`, `evaluator/labels.json`, and a manifest
-compatible with Vorhersage's replay evaluator. Only reviewed, resolved binary
+compatible with Predict's replay evaluator. Only reviewed, resolved binary
 cases are eligible. Current crowd values, comments, background, resolutions,
 and raw post bodies never enter `agent/cases.json`. Free text still needs review.
 
@@ -110,7 +110,7 @@ before running the cohort. Start one shared project per cohort repetition:
   --url https://example.com/source
 ```
 
-Continue through `vorhersage next`, `research capture --retrieval ID --from
+Continue through `predict next`, `research capture --retrieval ID --from
 findings.json`, and `submit`. Cite passages present in saved snapshot text and
 report search usage in submissions. The run uses the deep research workflow,
 including reference-class construction or a documented exception. The runner

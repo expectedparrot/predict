@@ -100,8 +100,8 @@ monitoring process or automatic probability-decay rule is running.
 
 ```sh
 python examples/waymo_boston_2029/build_forecast.py
-vorhersage --project examples/waymo_boston_2029/project doctor
-vorhersage --project examples/waymo_boston_2029/project forecast list
+predict --project examples/waymo_boston_2029/project doctor
+predict --project examples/waymo_boston_2029/project forecast list
 ```
 
 The build script re-exports an existing issued forecast without issuing a duplicate.

@@ -116,7 +116,7 @@ tests establish software behavior, not forecast accuracy or source authenticity.
 They do not measure web-service reliability, empirical calibration, large-scale
 performance, or the quality of a particular external research/model worker.
 
-Built `vorhersage-0.2.0-py3-none-any.whl` without dependencies/build isolation and
+Built `predict-0.2.0-py3-none-any.whl` without dependencies/build isolation and
 verified its CLI version with site packages disabled. Wheel SHA-256:
 `69b5d9fe21fbc1a867fbf8f03205026ea401caf535417690bf026a8712bfe308`.
 
@@ -150,7 +150,7 @@ contested inputs against disposable Epiq databases.
 
 The previously built wheel predates benchmark replay support. Its original
 installation check and hash remain recorded here; use the editable checkout
-for the new commands. File: `dist/vorhersage-0.1.0-py3-none-any.whl`, SHA-256:
+for the new commands. File: `dist/predict-0.1.0-py3-none-any.whl`, SHA-256:
 
 ```text
 d404bedf1e845e8de645830aac731f45d27d939dfa59fac5a0a10498b96a5132

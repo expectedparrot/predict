@@ -3,24 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Vorhersage is a forecasting workbench for agents: define events, research evidence, estimate probabilities, revise forecasts, and evaluate outcomes.">
+  <meta name="description" content="Predict is a forecasting workbench for agents: define events, research evidence, estimate probabilities, revise forecasts, and evaluate outcomes.">
   <meta name="theme-color" content="#173e35">
-  <title>Vorhersage — A forecasting workbench for agents</title>
+  <title>Predict — A forecasting workbench for agents</title>
   <link rel="stylesheet" href="site.css">
   <script src="site.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
-  <a class="wordmark" href="#"><span class="mark" aria-hidden="true">V<span>↗</span></span> Vorhersage</a>
-  <nav aria-label="Primary"><a href="#quickstart">Quickstart</a><a href="#reference">Reference</a><a href="https://github.com/expectedparrot/vorhersage">GitHub <span aria-hidden="true">↗</span></a></nav>
+  <a class="wordmark" href="#"><span class="mark" aria-hidden="true">V<span>↗</span></span> Predict</a>
+  <nav aria-label="Primary"><a href="#quickstart">Quickstart</a><a href="#reference">Reference</a><a href="https://github.com/expectedparrot/predict">GitHub <span aria-hidden="true">↗</span></a></nav>
 </header>
 <main id="main">
   <section class="hero" aria-labelledby="hero-title">
     <div>
       <p class="eyebrow">Expected Parrot / Research tools</p>
       <h1 id="hero-title">A forecasting workflow<br><em>your agent can follow.</em></h1>
-      <p class="lead">Give an agent a forecasting question and a process it can follow. Vorhersage records the evidence, returns the next task, preserves revisions, and scores predictions when outcomes arrive.</p>
+      <p class="lead">Give an agent a forecasting question and a process it can follow. Predict records the evidence, returns the next task, preserves revisions, and scores predictions when outcomes arrive.</p>
       <div class="actions"><a class="button" href="#quickstart">Start forecasting <span aria-hidden="true">→</span></a><a class="text-link" href="#define-event">Follow the walkthrough</a></div>
       <p class="meta">v0.3.0 <span>·</span> Python 3.11+ <span>·</span> No runtime dependencies</p>
     </div>
@@ -34,11 +34,11 @@
   </section>
 
   <div class="content-layout">
-    <aside class="sidebar"><nav aria-label="On this page"><p class="eyebrow">Walk through the tool</p><a href="#overview">What you’ll learn</a><a href="#quickstart">Install &amp; try it</a><a href="#define-event">1. Define the event</a><a href="#evidence">2. Attach evidence</a><a href="#workflow">3. Start the run</a><a href="#assessment">4. Research &amp; issue</a><a href="#monitoring">5. Revise the forecast</a><a href="#evaluation">6. Resolve &amp; score</a><a href="#experiments">7. Compare methods</a><a href="#scenarios">Optional calculations</a><a href="#reference">Command reference</a><a href="#examples">More examples</a></nav><p class="sidebar-note">Vorhersage<br><span>German for “forecast.”</span></p></aside>
+    <aside class="sidebar"><nav aria-label="On this page"><p class="eyebrow">Walk through the tool</p><a href="#overview">What you’ll learn</a><a href="#quickstart">Install &amp; try it</a><a href="#define-event">1. Define the event</a><a href="#evidence">2. Attach evidence</a><a href="#workflow">3. Start the run</a><a href="#assessment">4. Research &amp; issue</a><a href="#monitoring">5. Revise the forecast</a><a href="#evaluation">6. Resolve &amp; score</a><a href="#experiments">7. Compare methods</a><a href="#scenarios">Optional calculations</a><a href="#reference">Command reference</a><a href="#examples">More examples</a></nav></aside>
     <div class="content">
       <section id="overview" class="section">
         <p class="eyebrow">The workbench</p><h2>A process an agent can resume.</h2>
-        <p>The agent researches the world and supplies judgments. Vorhersage stores the state, supplies the next task, validates its inputs, performs declared calculations, and preserves the resulting forecast.</p>
+        <p>The agent researches the world and supplies judgments. Predict stores the state, supplies the next task, validates its inputs, performs declared calculations, and preserves the resulting forecast.</p>
         <div class="feature-grid">
           <article><span class="feature-number">01</span><h3>Define the event</h3><p>Fix YES, NO, and void rules, a deadline, and a resolution source before interpreting the probability.</p></article>
           <article><span class="feature-number">02</span><h3>Trace the evidence</h3><p>Keep sourced findings, copied reports, contradictions, and explicit unknowns attached to the reasoning.</p></article>
@@ -50,28 +50,28 @@
 
       <section id="quickstart" class="section"><p class="eyebrow">Start here</p><h2>Give your agent the forecasting job.</h2>
 
-<p>Vorhersage is a CLI an agent uses while it researches and reasons. You give the agent a forecasting question; it defines the event, collects evidence, writes the required JSON inputs, and follows the tasks returned by the tool.</p>
-<div class="note"><strong>For example, ask your agent:</strong><p>“Use Vorhersage to forecast whether factory East will ship by its deadline. Define what counts as a shipment, research the evidence, challenge your estimate, and save the forecast with reasons and update triggers.”</p></div>
-<p>The agent needs the installed CLI and its own research and model tools. Vorhersage supplies the workflow and records; it does not itself turn a natural-language prompt into a researched forecast.</p>
-<details><summary>Install Vorhersage</summary><div class="details-body"><div class="code-block"><div class="code-heading"><span>Terminal</span><button class="copy" data-copy="install-code" type="button">Copy</button></div><pre><code id="install-code">git clone https://github.com/expectedparrot/vorhersage.git
-cd vorhersage
+<p>Predict is a CLI an agent uses while it researches and reasons. You give the agent a forecasting question; it defines the event, collects evidence, writes the required JSON inputs, and follows the tasks returned by the tool.</p>
+<div class="note"><strong>For example, ask your agent:</strong><p>“Use Predict to forecast whether factory East will ship by its deadline. Define what counts as a shipment, research the evidence, challenge your estimate, and save the forecast with reasons and update triggers.”</p></div>
+<p>The agent needs the installed CLI and its own research and model tools. Predict supplies the workflow and records; it does not itself turn a natural-language prompt into a researched forecast.</p>
+<details><summary>Install Predict</summary><div class="details-body"><div class="code-block"><div class="code-heading"><span>Terminal</span><button class="copy" data-copy="install-code" type="button">Copy</button></div><pre><code id="install-code">git clone https://github.com/expectedparrot/predict.git
+cd predict
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -e .
-vorhersage version</code></pre></div></div></details>
+predict version</code></pre></div></div></details>
 <p>To see a complete run without an agent or API keys, run the existing fictional factory example from the repository root:</p>
 <div class="code-block"><div class="code-heading"><span>Terminal / offline example</span><button class="copy" data-copy="demo-code" type="button">Copy</button></div><pre><code id="demo-code">python examples/factory/walkthrough.py ./factory-demo
 cd factory-demo
-vorhersage report --question factory_east --format markdown</code></pre></div>
+predict report --question factory_east --format markdown</code></pre></div>
 <p>Use a new destination directory. Return to the repository root before starting the separate study in step 1. This example includes two questions, a 50% baseline, a revised forecast, and outcome scoring. Its authored probabilities test the software, not forecasting skill.</p>
 <p>The following sections explain the native commands an agent uses. JSON filenames are files the agent writes; <code>RUN_ID</code>, <code>PACKET_ID</code>, and other uppercase identifiers stand for values returned by the CLI. The agent supplies actual timestamps and keeps track of these identifiers.</p>
 </section>
 
       <section id="define-event" class="section"><p class="eyebrow">01 / Define the event</p><h2>Create a study and register the question.</h2>
-<div class="code-block"><div class="code-heading"><span>Terminal</span><button class="copy" data-copy="setup-code" type="button">Copy</button></div><pre><code id="setup-code">vorhersage init ./factory-study --name &quot;Factory forecast&quot;
+<div class="code-block"><div class="code-heading"><span>Terminal</span><button class="copy" data-copy="setup-code" type="button">Copy</button></div><pre><code id="setup-code">predict init ./factory-study --name &quot;Factory forecast&quot;
 cd factory-study</code></pre></div>
-<p>The current directory selects the project for every command below. Use <code>--project PATH</code> only when working with a different project. Next the agent writes <code>question.json</code> with the deadline and exact YES, NO, and void criteria, then registers it:</p><div class="code-block"><div class="code-heading"><span>Terminal</span><button class="copy" data-copy="question-code" type="button">Copy</button></div><pre><code id="question-code">vorhersage schema question
-vorhersage question add --from question.json</code></pre></div><details><summary>See question.json</summary><div class="details-body"><div class="code-block"><div class="code-heading"><span>question.json / dated fictional example</span><button class="copy" data-copy="question-json" type="button">Copy</button></div><pre><code id="question-json" data-schema="question">{
+<p>The current directory selects the project for every command below. Use <code>--project PATH</code> only when working with a different project. Next the agent writes <code>question.json</code> with the deadline and exact YES, NO, and void criteria, then registers it:</p><div class="code-block"><div class="code-heading"><span>Terminal</span><button class="copy" data-copy="question-code" type="button">Copy</button></div><pre><code id="question-code">predict schema question
+predict question add --from question.json</code></pre></div><details><summary>See question.json</summary><div class="details-body"><div class="code-block"><div class="code-heading"><span>question.json / dated fictional example</span><button class="copy" data-copy="question-json" type="button">Copy</button></div><pre><code id="question-json" data-schema="question">{
   &quot;id&quot;: &quot;factory_east&quot;,
   &quot;text&quot;: &quot;Will fictional factory East ship by September 12, 2026?&quot;,
   &quot;yes&quot;: &quot;A qualifying shipment is recorded by the deadline.&quot;,
@@ -90,8 +90,8 @@ vorhersage question add --from question.json</code></pre></div><details><summary
 </section>
 <section id="evidence" class="section"><p class="eyebrow">02 / Preserve the evidence</p><h2>Save what the research actually found.</h2>
 
-<p>The agent researches the question using its available tools and writes a source-linked bundle. Vorhersage captures that evidence so later reasoning can point to specific findings.</p><div class="code-block"><div class="code-heading"><span>Terminal</span><button class="copy" data-copy="capture-code" type="button">Copy</button></div><pre><code id="capture-code">vorhersage research capture --from evidence.json
-vorhersage packet audit PACKET_ID</code></pre></div><details><summary>See evidence.json</summary><div class="details-body"><div class="code-block"><div class="code-heading"><span>evidence.json / fictional source and finding</span><button class="copy" data-copy="evidence-json" type="button">Copy</button></div><pre><code id="evidence-json" data-schema="research_bundle">{
+<p>The agent researches the question using its available tools and writes a source-linked bundle. Predict captures that evidence so later reasoning can point to specific findings.</p><div class="code-block"><div class="code-heading"><span>Terminal</span><button class="copy" data-copy="capture-code" type="button">Copy</button></div><pre><code id="capture-code">predict research capture --from evidence.json
+predict packet audit PACKET_ID</code></pre></div><details><summary>See evidence.json</summary><div class="details-body"><div class="code-block"><div class="code-heading"><span>evidence.json / fictional source and finding</span><button class="copy" data-copy="evidence-json" type="button">Copy</button></div><pre><code id="evidence-json" data-schema="research_bundle">{
   &quot;sources&quot;: [
     {
       &quot;id&quot;: &quot;initial&quot;,
@@ -116,13 +116,13 @@ vorhersage packet audit PACKET_ID</code></pre></div><details><summary>See eviden
   ]
 }</code></pre></div></div></details>
 <p><strong>Result:</strong> a packet ID and a record ID for each finding. The agent puts those references in its later task responses:</p><div class="code-block"><div class="code-heading"><span>Reference / replace PACKET_ID with the returned identifier</span><button class="copy" data-copy="evidence-ref-code" type="button">Copy</button></div><pre><code id="evidence-ref-code">{&quot;packet_id&quot;: &quot;PACKET_ID&quot;, &quot;record_id&quot;: &quot;readiness&quot;}</code></pre></div>
-<p>For existing Epiq research, <code>epiq freeze</code> creates the same kind of portable packet from selected cells. <a href="https://github.com/expectedparrot/vorhersage/blob/main/docs/RESEARCH_AND_MONITORING.md#capture-and-inspect-evidence">See the Epiq selection and capture formats.</a></p>
+<p>For existing Epiq research, <code>epiq freeze</code> creates the same kind of portable packet from selected cells. <a href="https://github.com/expectedparrot/predict/blob/main/docs/RESEARCH_AND_MONITORING.md#capture-and-inspect-evidence">See the Epiq selection and capture formats.</a></p>
 <p>Source counts are not confidence multipliers. The agent should identify copied reporting, contradictions, and missing evidence. Packet hashes preserve content identity; they do not establish truth.</p>
 </section>
 <section id="workflow" class="section"><p class="eyebrow">03 / Run the process</p><h2>The operating loop is next → submit.</h2>
 
-<p>The agent writes <code>run.json</code> to identify the question, forecaster, mode, information cutoff, and budget. Starting the run returns <code>data.run_id</code>.</p><div class="code-block"><div class="code-heading"><span>Terminal</span><button class="copy" data-copy="start-code" type="button">Copy</button></div><pre><code id="start-code">vorhersage run start --from run.json
-vorhersage next --run RUN_ID</code></pre></div><details><summary>See run.json</summary><div class="details-body"><div class="code-block"><div class="code-heading"><span>run.json / dated fictional example</span><button class="copy" data-copy="run-json" type="button">Copy</button></div><pre><code id="run-json" data-schema="run">{
+<p>The agent writes <code>run.json</code> to identify the question, forecaster, mode, information cutoff, and budget. Starting the run returns <code>data.run_id</code>.</p><div class="code-block"><div class="code-heading"><span>Terminal</span><button class="copy" data-copy="start-code" type="button">Copy</button></div><pre><code id="start-code">predict run start --from run.json
+predict next --run RUN_ID</code></pre></div><details><summary>See run.json</summary><div class="details-body"><div class="code-block"><div class="code-heading"><span>run.json / dated fictional example</span><button class="copy" data-copy="run-json" type="button">Copy</button></div><pre><code id="run-json" data-schema="run">{
   &quot;question_id&quot;: &quot;factory_east&quot;,
   &quot;question_version&quot;: 1,
   &quot;forecaster&quot;: &quot;agent:factory&quot;,
@@ -140,8 +140,8 @@ vorhersage next --run RUN_ID</code></pre></div><details><summary>See run.json</s
     &quot;task&quot;: {&quot;id&quot;: &quot;TASK_ID&quot;, &quot;kind&quot;: &quot;prior&quot;}
   }
 }</code></pre></div>
-<p>The agent writes <code>response.json</code> using that task ID and revision, then submits it:</p><div class="code-block"><div class="code-heading"><span>Terminal</span><button class="copy" data-copy="loop-code" type="button">Copy</button></div><pre><code id="loop-code">vorhersage submit --run RUN_ID --from response.json
-vorhersage next --run RUN_ID</code></pre></div><details><summary>See the first response.json</summary><div class="details-body"><div class="code-block"><div class="code-heading"><span>response.json / substitute the task ID returned by next</span><button class="copy" data-copy="prior-json" type="button">Copy</button></div><pre><code id="prior-json" data-schema="submit">{
+<p>The agent writes <code>response.json</code> using that task ID and revision, then submits it:</p><div class="code-block"><div class="code-heading"><span>Terminal</span><button class="copy" data-copy="loop-code" type="button">Copy</button></div><pre><code id="loop-code">predict submit --run RUN_ID --from response.json
+predict next --run RUN_ID</code></pre></div><details><summary>See the first response.json</summary><div class="details-body"><div class="code-block"><div class="code-heading"><span>response.json / substitute the task ID returned by next</span><button class="copy" data-copy="prior-json" type="button">Copy</button></div><pre><code id="prior-json" data-schema="submit">{
   &quot;task_id&quot;: &quot;TASK_ID&quot;,
   &quot;expected_revision&quot;: 0,
   &quot;idempotency_key&quot;: &quot;prior-submission-1&quot;,
@@ -180,7 +180,7 @@ vorhersage next --run RUN_ID</code></pre></div><details><summary>See the first r
     }
   ]
 }</code></pre></div>
-<p>Vorhersage validates the response and performs declared calculations. It does not generate the rationale or decide that the correct estimate is 40%. The agent must do that work. For a decomposition or scenario mixture, the agent supplies the inputs and the package computes their result.</p>
+<p>Predict validates the response and performs declared calculations. It does not generate the rationale or decide that the correct estimate is 40%. The agent must do that work. For a decomposition or scenario mixture, the agent supplies the inputs and the package computes their result.</p>
 <p>After a review that challenges the estimate in both directions, the agent submits the issue task through the same <code>submit</code> command.</p><details><summary>See an issue payload</summary><div class="details-body"><div class="code-block"><div class="code-heading"><span>Issue payload / illustrative review time</span><button class="copy" data-copy="issue-json" type="button">Copy</button></div><pre><code id="issue-json" data-schema="issue">{
   &quot;stopping_reason&quot;: &quot;The available evidence and objections have been reviewed.&quot;,
   &quot;review_at&quot;: &quot;2026-09-12T09:00:00Z&quot;,
@@ -190,8 +190,8 @@ vorhersage next --run RUN_ID</code></pre></div><details><summary>See the first r
       &quot;evidence_refs&quot;: []
     }
   ]
-}</code></pre></div></div></details><div class="code-block"><div class="code-heading"><span>Terminal / inspect the issued forecast</span><button class="copy" data-copy="report-code" type="button">Copy</button></div><pre><code id="report-code">vorhersage report --question factory_east --format markdown
-vorhersage forecast show FORECAST_ID</code></pre></div>
+}</code></pre></div></div></details><div class="code-block"><div class="code-heading"><span>Terminal / inspect the issued forecast</span><button class="copy" data-copy="report-code" type="button">Copy</button></div><pre><code id="report-code">predict report --question factory_east --format markdown
+predict forecast show FORECAST_ID</code></pre></div>
 <p><strong>Result:</strong> a 40% forecast with its question version, evidence, research coverage, reasoning, and input hashes. <code>next</code> returns <code>waiting</code> and the forecast ID. Issuance completes the run; it does not resolve the event.</p>
 </section>
 
@@ -201,10 +201,10 @@ vorhersage forecast show FORECAST_ID</code></pre></div>
 
       <section id="monitoring" class="section"><p class="eyebrow">05 / Revisit the forecast</p><h2>New evidence starts a linked revision.</h2>
 
-<p>The factory example receives a new readiness report. The agent captures it, registers a review signal, and starts a new run that names the original forecast in <code>previous_forecast_id</code>.</p><div class="code-block"><div class="code-heading"><span>Terminal</span><button class="copy" data-copy="revision-code" type="button">Copy</button></div><pre><code id="revision-code">vorhersage research capture --from update-evidence.json
-vorhersage signal --from signal.json
-vorhersage monitor
-vorhersage run start --from revision.json</code></pre></div><details><summary>See revision.json</summary><div class="details-body"><div class="code-block"><div class="code-heading"><span>revision.json / replace the original forecast ID</span><button class="copy" data-copy="revision-json" type="button">Copy</button></div><pre><code id="revision-json" data-schema="run">{
+<p>The factory example receives a new readiness report. The agent captures it, registers a review signal, and starts a new run that names the original forecast in <code>previous_forecast_id</code>.</p><div class="code-block"><div class="code-heading"><span>Terminal</span><button class="copy" data-copy="revision-code" type="button">Copy</button></div><pre><code id="revision-code">predict research capture --from update-evidence.json
+predict signal --from signal.json
+predict monitor
+predict run start --from revision.json</code></pre></div><details><summary>See revision.json</summary><div class="details-body"><div class="code-block"><div class="code-heading"><span>revision.json / replace the original forecast ID</span><button class="copy" data-copy="revision-json" type="button">Copy</button></div><pre><code id="revision-json" data-schema="run">{
   &quot;question_id&quot;: &quot;factory_east&quot;,
   &quot;question_version&quot;: 1,
   &quot;forecaster&quot;: &quot;agent:factory&quot;,
@@ -218,15 +218,15 @@ vorhersage run start --from revision.json</code></pre></div><details><summary>Se
 }</code></pre></div></div></details>
 <p>The revision retains the same question version, forecaster, and mode. The agent follows <code>next</code> and <code>submit</code> again, reconsidering the evidence and objections. In this fictional example it raises the estimate to 75%.</p>
 <p><strong>Result:</strong> the report contains both 40% and 75%, with the new forecast linked to its predecessor. Neither the signal nor the new source automatically changes the probability.</p>
-<p>For repeated checks on a real event, configure a <code>watch</code> with an Epiq source or research worker and optionally an agent worker. <a href="https://github.com/expectedparrot/vorhersage/blob/main/docs/RESEARCH_AND_MONITORING.md#running-monitoring">See the watch configuration and worker protocol.</a></p>
+<p>For repeated checks on a real event, configure a <code>watch</code> with an Epiq source or research worker and optionally an agent worker. <a href="https://github.com/expectedparrot/predict/blob/main/docs/RESEARCH_AND_MONITORING.md#running-monitoring">See the watch configuration and worker protocol.</a></p>
 </section>
 
       <section id="evaluation" class="section"><p class="eyebrow">06 / Resolve and score</p><h2>Record what happened, then evaluate.</h2>
 
-<p>Once outcome evidence is available, the agent captures it and writes a resolution with the exact question version, outcome, evidence references, and the time the outcome became known.</p><div class="code-block"><div class="code-heading"><span>Terminal / once the outcome is known</span><button class="copy" data-copy="resolve-code" type="button">Copy</button></div><pre><code id="resolve-code">vorhersage research capture --from outcome-evidence.json
-vorhersage resolve --from resolution.json
-vorhersage evaluate --from evaluation.json
-vorhersage doctor</code></pre></div><details><summary>See resolution.json and evaluation.json</summary><div class="details-body"><p>These are dated examples. The agent supplies the actual outcome-knowledge timestamp, returned packet IDs, and evaluation cutoffs. Future resolution timestamps are rejected.</p><div class="code-block"><div class="code-heading"><span>resolution.json</span><button class="copy" data-copy="resolution-json" type="button">Copy</button></div><pre><code id="resolution-json" data-schema="resolution">{
+<p>Once outcome evidence is available, the agent captures it and writes a resolution with the exact question version, outcome, evidence references, and the time the outcome became known.</p><div class="code-block"><div class="code-heading"><span>Terminal / once the outcome is known</span><button class="copy" data-copy="resolve-code" type="button">Copy</button></div><pre><code id="resolve-code">predict research capture --from outcome-evidence.json
+predict resolve --from resolution.json
+predict evaluate --from evaluation.json
+predict doctor</code></pre></div><details><summary>See resolution.json and evaluation.json</summary><div class="details-body"><p>These are dated examples. The agent supplies the actual outcome-knowledge timestamp, returned packet IDs, and evaluation cutoffs. Future resolution timestamps are rejected.</p><div class="code-block"><div class="code-heading"><span>resolution.json</span><button class="copy" data-copy="resolution-json" type="button">Copy</button></div><pre><code id="resolution-json" data-schema="resolution">{
   &quot;question_id&quot;: &quot;factory_east&quot;,
   &quot;question_version&quot;: 1,
   &quot;outcome&quot;: &quot;yes&quot;,
@@ -260,26 +260,26 @@ vorhersage doctor</code></pre></div><details><summary>See resolution.json and ev
 </section>
 
       <section id="experiments" class="section"><p class="eyebrow">07 / Compare procedures</p><h2>Run the same questions through different methods.</h2>
-<p>The <a href="https://github.com/expectedparrot/vorhersage/tree/main/examples/method_comparison">method-comparison example</a> uses the same factory setting. It registers direct judgment and conditional decomposition, then runs two questions × two methods × two repetitions: eight trials. Each question’s evidence is shared across methods. Run this example from the repository root, using a new output directory.</p><div class="code-block"><div class="code-heading"><span>Terminal / run the eight-trial method example</span><button class="copy" data-copy="experiment-demo-code" type="button">Copy</button></div><pre><code id="experiment-demo-code">python examples/method_comparison/walkthrough.py ./method-demo
+<p>The <a href="https://github.com/expectedparrot/predict/tree/main/examples/method_comparison">method-comparison example</a> uses the same factory setting. It registers direct judgment and conditional decomposition, then runs two questions × two methods × two repetitions: eight trials. Each question’s evidence is shared across methods. Run this example from the repository root, using a new output directory.</p><div class="code-block"><div class="code-heading"><span>Terminal / run the eight-trial method example</span><button class="copy" data-copy="experiment-demo-code" type="button">Copy</button></div><pre><code id="experiment-demo-code">python examples/method_comparison/walkthrough.py ./method-demo
 cd method-demo
-vorhersage method list
-vorhersage experiment list</code></pre></div>
+predict method list
+predict experiment list</code></pre></div>
 <div class="table-scroll"><table><caption>Expected output from the offline method example</caption><thead><tr><th>Method</th><th>Authored calculation</th><th>Matched Brier</th></tr></thead><tbody><tr><td>Direct judgment</td><td>50% for each question</td><td>0.25</td></tr><tr><td>Conditional decomposition</td><td>0.80 × 0.75 = 60% for each question</td><td>0.26</td></tr></tbody></table></div>
 <p><strong>Inspect the saved files:</strong> <code>started.json</code> contains eight trial IDs; <code>partial.json</code> records the pause after three worker tasks; <code>completed.json</code> shows all eight forecasts; <code>evaluation.json</code> preserves method scores and the underlying selected forecasts. The fictional scores do not establish a better procedure.</p>
 <ol class="workflow"><li><strong>Method</strong><span>Freeze instructions, task prompts, calculation type, research domains, worker configuration, and budget.</span></li><li><strong>Experiment</strong><span>Pin question versions, method IDs, evidence packets, cutoffs, and repetitions.</span></li><li><strong>Run</strong><span>Execute bounded rounds. Resume with the same experiment ID.</span></li><li><strong>Evaluate</strong><span>Average repeated Brier losses within question, then compare methods on their common cohort.</span></li></ol>
-<details><summary>Register your own agent methods</summary><div class="details-body"><p>Run these commands from your study directory. Author the JSON files with the published schemas, use the returned immutable method IDs in the experiment, and replace the uppercase placeholders. <code>experiment run</code> invokes the worker commands you registered; registration and <code>start</code> make no model calls.</p><div class="code-block"><div class="code-heading"><span>Template / use the experiment ID returned by add</span><button class="copy" data-copy="experiment-commands-code" type="button">Copy</button></div><pre><code id="experiment-commands-code">vorhersage schema method
-vorhersage method add --from direct.json
-vorhersage method add --from outside-view.json
-vorhersage schema experiment
-vorhersage experiment add --from experiment.json
-vorhersage experiment start EXPERIMENT_ID
-vorhersage experiment run EXPERIMENT_ID --max-tasks 20
-vorhersage experiment status EXPERIMENT_ID
+<details><summary>Register your own agent methods</summary><div class="details-body"><p>Run these commands from your study directory. Author the JSON files with the published schemas, use the returned immutable method IDs in the experiment, and replace the uppercase placeholders. <code>experiment run</code> invokes the worker commands you registered; registration and <code>start</code> make no model calls.</p><div class="code-block"><div class="code-heading"><span>Template / use the experiment ID returned by add</span><button class="copy" data-copy="experiment-commands-code" type="button">Copy</button></div><pre><code id="experiment-commands-code">predict schema method
+predict method add --from direct.json
+predict method add --from outside-view.json
+predict schema experiment
+predict experiment add --from experiment.json
+predict experiment start EXPERIMENT_ID
+predict experiment run EXPERIMENT_ID --max-tasks 20
+predict experiment status EXPERIMENT_ID
 # After recording outcomes, supply your resolution snapshot timestamp:
-vorhersage experiment evaluate EXPERIMENT_ID \
+predict experiment evaluate EXPERIMENT_ID \
   --resolution-as-of RESOLUTION_TIMESTAMP</code></pre></div><p>Changing a registered method requires a new version. Its instructions are supplied to the worker, and submitted prior and assessment types are validated. Each method/repetition has its own forecaster identity, so runs cannot silently replace another arm’s result.</p></div></details>
 <div class="note"><strong>Current scope.</strong> Methods use the existing workflow sequence and frozen evidence packets. Workers are trusted subprocesses; external access is not isolated, and usage limits depend on reported counts and costs. Incomplete repetitions can reduce the common scoring cohort.</div>
-<p><a href="https://github.com/expectedparrot/vorhersage/blob/main/docs/EXPERIMENTS.md">Complete method and experiment schemas, worker protocol, and scoring rules →</a></p></section>
+<p><a href="https://github.com/expectedparrot/predict/blob/main/docs/EXPERIMENTS.md">Complete method and experiment schemas, worker protocol, and scoring rules →</a></p></section>
 
       <section id="scenarios" class="section">
         <p class="eyebrow">Optional / Inspect assumptions</p><h2>See which assumptions move the answer.</h2>
@@ -290,26 +290,26 @@ vorhersage experiment evaluate EXPERIMENT_ID \
           <div class="scenario-result" aria-live="polite" aria-atomic="true"><div><span class="eyebrow">Overall success probability</span><output id="scenario-total" for="ready-weight ready-success unready-success">52%</output></div><p id="scenario-formula">0.60 × 0.80 + 0.40 × 0.10 = 0.52</p><div class="mixture-bar" aria-hidden="true"><span id="ready-contribution" style="width:48%"></span><span id="unready-contribution" style="width:4%"></span></div><p class="caption">Green: contribution from ready. Gold: contribution from not ready. The remaining space is failure probability.</p></div>
         </div>
         <p class="caption">The complementary scenario always receives the remaining weight. These inputs are illustrative judgments, not measured frequencies. The CLI also calculates sensitivity bounds when ranges are supplied.</p>
-        <div class="code-block"><div class="code-heading"><span>Terminal / calculate without issuing a forecast</span><button class="copy" data-copy="scenario-code" type="button">Copy</button></div><pre><code id="scenario-code">vorhersage scenario --from ../examples/workbench_extensions/mixture.json</code></pre></div>
-        <p>The path above assumes a study directory directly inside the repository, as in this guide. To use the calculation in a workflow, choose <code>method: "scenario_mixture"</code> for the assessment. Simple judgments, nested conditional paths, and explicit ensembles remain available. <a href="https://github.com/expectedparrot/vorhersage/blob/main/docs/RESEARCH_AND_MONITORING.md#optional-scenario-mixtures">Read the assumptions and sensitivity rules →</a></p>
+        <div class="code-block"><div class="code-heading"><span>Terminal / calculate without issuing a forecast</span><button class="copy" data-copy="scenario-code" type="button">Copy</button></div><pre><code id="scenario-code">predict scenario --from ../examples/workbench_extensions/mixture.json</code></pre></div>
+        <p>The path above assumes a study directory directly inside the repository, as in this guide. To use the calculation in a workflow, choose <code>method: "scenario_mixture"</code> for the assessment. Simple judgments, nested conditional paths, and explicit ensembles remain available. <a href="https://github.com/expectedparrot/predict/blob/main/docs/RESEARCH_AND_MONITORING.md#optional-scenario-mixtures">Read the assumptions and sensitivity rules →</a></p>
       </section>
 <section id="reference" class="section">
         <p class="eyebrow">Reference / Discover the interface</p><h2>JSON in. Reviewable records out.</h2>
-        <p>Commands use the current directory as the project; an explicit <code>--project PATH</code> overrides it. Input file paths are relative to your current directory. Use <code>vorhersage guide</code>, <code>vorhersage schema NAME</code>, and command-level <code>--help</code> to discover the interface. Ordinary output is a JSON envelope; errors go to stderr with a nonzero exit code. <code>--from -</code> accepts stdin.</p>
+        <p>Commands use the current directory as the project; an explicit <code>--project PATH</code> overrides it. Input file paths are relative to your current directory. Use <code>predict guide</code>, <code>predict schema NAME</code>, and command-level <code>--help</code> to discover the interface. Ordinary output is a JSON envelope; errors go to stderr with a nonzero exit code. <code>--from -</code> accepts stdin.</p>
         <div class="table-scroll"><table><caption>Commands by task</caption><thead><tr><th>Task</th><th>Commands</th></tr></thead><tbody><tr><td>Set up a study</td><td><code>init</code>, <code>question add/revise</code>, <code>profile add</code>, <code>run start</code></td></tr><tr><td>Drive the process</td><td><code>next</code>, <code>submit</code>, <code>status</code></td></tr><tr><td>Preserve evidence</td><td><code>research capture</code>, <code>packet import/audit</code>, <code>epiq search/freeze/check</code></td></tr><tr><td>Inspect assumptions</td><td><code>scenario</code>, <code>reference add/query</code>, <code>relation</code>, <code>coherence</code></td></tr><tr><td>Revisit &amp; resolve</td><td><code>monitor</code>, <code>signal</code>, <code>watch add/tick/run/disable</code>, <code>resolve</code></td></tr><tr><td>Compare methods</td><td><code>method add/show/list</code>, <code>experiment add/start/run/status/evaluate</code></td></tr><tr><td>Inspect &amp; evaluate</td><td><code>report</code>, <code>forecast show</code>, <code>doctor</code>, <code>evaluate</code>, <code>benchmark</code></td></tr></tbody></table></div>
         <p>Project state lives in <code>.vorhersage/state.sqlite</code>. Evidence packets, issued forecasts, and task results retain their history. The package is intended for small portfolios; large-scale performance has not been established.</p>
-        <div class="resource-links"><a href="https://github.com/expectedparrot/vorhersage/blob/main/docs/AGENT_GUIDE.md">Full agent guide <span>↗</span></a><a href="https://github.com/expectedparrot/vorhersage/blob/main/docs/RESEARCH_AND_MONITORING.md">Research &amp; monitoring <span>↗</span></a><a href="https://github.com/expectedparrot/vorhersage/blob/main/docs/VALIDATION.md">Validation record <span>↗</span></a></div>
+        <div class="resource-links"><a href="https://github.com/expectedparrot/predict/blob/main/docs/AGENT_GUIDE.md">Full agent guide <span>↗</span></a><a href="https://github.com/expectedparrot/predict/blob/main/docs/RESEARCH_AND_MONITORING.md">Research &amp; monitoring <span>↗</span></a><a href="https://github.com/expectedparrot/predict/blob/main/docs/VALIDATION.md">Validation record <span>↗</span></a></div>
       </section>
 
       <section id="examples" class="section">
         <p class="eyebrow">Examples / Continue exploring</p><h2>Explore the records behind the numbers.</h2>
-        <div class="example-grid"><a href="https://github.com/expectedparrot/vorhersage/tree/main/examples/method_comparison"><span class="eyebrow">Offline / repeated trials</span><h3>Method comparison <span>↗</span></h3><p>Two procedures, two questions, two repetitions, and a worker run that pauses and resumes.</p></a><a href="https://github.com/expectedparrot/vorhersage/tree/main/examples/factory"><span class="eyebrow">Offline / fictional</span><h3>Factory portfolio <span>↗</span></h3><p>A complete CLI walkthrough, from initial forecast to revision, resolution, and scoring.</p></a><a href="https://github.com/expectedparrot/vorhersage/tree/main/examples/listen_labs_salesforce_2026"><span class="eyebrow">Prospective / recorded Sept. 10, 2026</span><h3>Listen Labs &amp; Salesforce <span>↗</span></h3><p>Separate acquisition-announcement and completion contracts, with sources, objections, and update triggers.</p></a><a href="https://github.com/expectedparrot/vorhersage/tree/main/examples/backtesting"><span class="eyebrow">Historical replay</span><h3>Benchmark walkthrough <span>↗</span></h3><p>Twenty validation questions, an explicit control, and separate outcome and forecast records.</p></a><a href="https://github.com/expectedparrot/vorhersage/blob/main/examples/backtesting/model_pilot_01/RESULTS.md"><span class="eyebrow">Model experiment</span><h3>What the pilot revealed <span>↗</span></h3><p>Eighty completions expose format failures and outcome recognition that limit accuracy comparisons.</p></a></div>
+        <div class="example-grid"><a href="https://github.com/expectedparrot/predict/tree/main/examples/method_comparison"><span class="eyebrow">Offline / repeated trials</span><h3>Method comparison <span>↗</span></h3><p>Two procedures, two questions, two repetitions, and a worker run that pauses and resumes.</p></a><a href="https://github.com/expectedparrot/predict/tree/main/examples/factory"><span class="eyebrow">Offline / fictional</span><h3>Factory portfolio <span>↗</span></h3><p>A complete CLI walkthrough, from initial forecast to revision, resolution, and scoring.</p></a><a href="https://github.com/expectedparrot/predict/tree/main/examples/listen_labs_salesforce_2026"><span class="eyebrow">Prospective / recorded Sept. 10, 2026</span><h3>Listen Labs &amp; Salesforce <span>↗</span></h3><p>Separate acquisition-announcement and completion contracts, with sources, objections, and update triggers.</p></a><a href="https://github.com/expectedparrot/predict/tree/main/examples/backtesting"><span class="eyebrow">Historical replay</span><h3>Benchmark walkthrough <span>↗</span></h3><p>Twenty validation questions, an explicit control, and separate outcome and forecast records.</p></a><a href="https://github.com/expectedparrot/predict/blob/main/examples/backtesting/model_pilot_01/RESULTS.md"><span class="eyebrow">Model experiment</span><h3>What the pilot revealed <span>↗</span></h3><p>Eighty completions expose format failures and outcome recognition that limit accuracy comparisons.</p></a></div>
         <p class="caption">The Listen Labs example shows why announcement and completion need separate contracts. Historical replays also require an explicit contamination assessment. Examples are dated records, not continuously updated recommendations. See each example’s mode, information cutoff, and limitations.</p>
       </section>
     </div>
   </div>
 </main>
-<footer><a class="wordmark" href="#">Vorhersage</a><p>A forecasting workbench from <a href="https://www.expectedparrot.com/">Expected Parrot</a>.</p><div><a href="https://expectedparrot.github.io/directory/">Package directory</a><a href="https://github.com/expectedparrot/vorhersage">Source on GitHub</a></div></footer>
+<footer><a class="wordmark" href="#">Predict</a><p>A forecasting workbench from <a href="https://www.expectedparrot.com/">Expected Parrot</a>.</p><div><a href="https://expectedparrot.github.io/directory/">Package directory</a><a href="https://github.com/expectedparrot/predict">Source on GitHub</a></div></footer>
 <p id="copy-status" class="sr-only" role="status" aria-live="polite"></p>
 </body>
 </html>

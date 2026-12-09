@@ -4,8 +4,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-from vorhersage.common import digest, now
-from vorhersage.market_data import summarize_book
+from predict.common import digest, now
+from predict.market_data import summarize_book
 
 
 def main():
@@ -20,7 +20,7 @@ def main():
         return str(path)
 
     def cli(*args):
-        result = subprocess.run([sys.executable, "-m", "vorhersage", "--project", str(research), *map(str, args)],
+        result = subprocess.run([sys.executable, "-m", "predict", "--project", str(research), *map(str, args)],
                                 text=True, capture_output=True, check=True)
         return json.loads(result.stdout)["data"]
 

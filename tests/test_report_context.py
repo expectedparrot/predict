@@ -5,9 +5,9 @@ import sys
 
 import pytest
 
-from vorhersage import report_context, study, workbench
-from vorhersage.common import Error, digest
-from vorhersage.store import Store
+from predict import report_context, study, workbench
+from predict.common import Error, digest
+from predict.store import Store
 from test_research_v2 import begin, submit
 from test_study import study_payload
 from test_workflow import run_spec
@@ -104,7 +104,7 @@ def test_workbench_handoff_never_reveals_private_prices(case, tmp_path):
 def test_cli_handoff_and_output_protection(tmp_path):
     w, refs = begin(tmp_path)
     output = tmp_path / 'context.json'
-    p = subprocess.run([sys.executable, '-m', 'vorhersage', 'report', 'context', '--project', str(w.store.root),
+    p = subprocess.run([sys.executable, '-m', 'predict', 'report', 'context', '--project', str(w.store.root),
                         '--output', str(output)], text=True, capture_output=True)
     assert p.returncode == 0, p.stderr
     assert json.loads(p.stdout)['data']['reportability']['draft_available']

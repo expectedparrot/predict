@@ -1,16 +1,16 @@
 <p align="center">
-  <img src="docs/assets/vorhersage-artwork.png" width="760" alt="A green Expected Parrot beside a crystal ball, framed by expectation brackets">
+  <img src="docs/assets/predict-artwork.png" width="760" alt="A green Expected Parrot beside a crystal ball, framed by expectation brackets">
 </p>
 
-# Vorhersage
+# Predict
 
 **Research a question. Build a probability model. Share a forecast you can inspect.**
 
-[Example report](https://expectedparrot.github.io/vorhersage/examples/nyc-2026-09-16/) ·
-[Documentation](https://expectedparrot.github.io/vorhersage/) ·
+[Example report](https://expectedparrot.github.io/predict/examples/nyc-2026-09-16/) ·
+[Documentation](https://expectedparrot.github.io/predict/) ·
 [Expected Parrot tools](https://expectedparrot.github.io/directory/)
 
-Vorhersage helps you turn a forecasting question into an evidence-backed
+Predict helps you turn a forecasting question into an evidence-backed
 probability you can explain and challenge. Define what would count, map what
 must happen, collect evidence, and calculate the consequences of your assumptions.
 Keep the research, model, and forecast history together, and export a report
@@ -29,13 +29,19 @@ extensions are supported; an empirical rate is used only when justified.
 Explicit standard and experimental-ablation runs remain available. See
 [Deep research mode](docs/DEEP_RESEARCH.md).
 
-Run `vorhersage guide` for the workflow and `vorhersage next` in the project directory for the next step. The [workflow guide](docs/AGENT_GUIDE.md) is also available before installation.
+Run `predict guide` for the workflow and `predict next` in the project directory for the next step. The [workflow guide](docs/AGENT_GUIDE.md) is also available before installation.
+
+## Conditional forecasts
+
+Map an observable condition, forecast its chance, and estimate the target on each yes/no branch. Split a branch again to add detail. In the Boston example, the model gives a 57.9% chance of launch with early state permission and 27.4% without it. Weighting the branches gives 39% overall. The walkthrough shows how to enter, revise, and eventually score the sub-forecasts. [Build the condition map](docs/CONDITIONAL_FORECASTS.md)
 
 ## Install
 
 ```bash
-uv tool install "vorhersage @ git+https://github.com/expectedparrot/vorhersage.git@main"
+uv tool install "predict @ git+https://github.com/expectedparrot/predict.git@main"
 ```
+
+The Python import and console command are both `predict`. Existing projects open directly. The SQLite directory (`.vorhersage`) and v1 data-format identifiers retain their original names so stored forecasts and evidence hashes continue to validate.
 
 Requires [uv](https://docs.astral.sh/uv/getting-started/installation/), Git, and
 Python 3.11 or newer. The example below runs locally without an account or model
@@ -47,10 +53,10 @@ service. For an agent with Expected Parrot access, use the
 Agents can search, retrieve pages, and keep the results in an initialized project:
 
 ```bash
-vorhersage research search "Boston driverless service regulations" --provider exa --project waymo
-vorhersage research fetch "https://www.mass.gov/" --provider firecrawl --project waymo
-vorhersage research list --project waymo
-vorhersage research show RETRIEVAL_ID --project waymo
+predict research search "Boston driverless service regulations" --provider exa --project waymo
+predict research fetch "https://www.mass.gov/" --provider firecrawl --project waymo
+predict research list --project waymo
+predict research show RETRIEVAL_ID --project waymo
 ```
 
 Set `EXA_API_KEY` or `FIRECRAWL_API_KEY` in your environment. Both providers
@@ -64,7 +70,7 @@ the findings format.
 ## Compare methods, models, and data
 
 An experimental **arm** pins a method, model configuration, and evidence set.
-Register arms with `vorhersage arm add --from arm.json`, then compare them in an
+Register arms with `predict arm add --from arm.json`, then compare them in an
 experiment with matched questions and repetitions. Methods can omit stages for
 direct-forecast and no-review baselines. Reports retain assessment and issued
 probabilities, paired Brier differences, and reported usage by arm.
@@ -100,7 +106,7 @@ flowchart TD
     class P,C calculated
 ```
 
-You decide what the model should represent and justify its inputs. Vorhersage
+You decide what the model should represent and justify its inputs. Predict
 identifies missing inputs, checks the records, calculates the schedules and
 probabilities, and preserves the forecast. Research can change both the numbers
 and the model's structure.
@@ -124,7 +130,7 @@ service does not.
 Record the question and the evidence that will settle it:
 
 ```bash
-vorhersage init waymo \
+predict init waymo \
   --question "Will Waymo launch public driverless rides in Boston before 2029?" \
   --deadline "2029-01-01T00:00:00-05:00" \
   --yes "Paid rides open to the general public, without an in-vehicle safety driver, with pickup and dropoff inside Boston before the deadline." \
@@ -141,7 +147,7 @@ A **timeline** describes the steps needed for a launch and which steps must wait
 for others. Start an empty plan for the question we just saved:
 
 ```bash
-vorhersage timeline new waymo-plan.toml --project waymo
+predict timeline new waymo-plan.toml --project waymo
 ```
 
 `waymo-plan.toml` is your editable working file. It takes the question and deadline
@@ -150,7 +156,7 @@ from the `waymo` folder. No dates, durations, or probabilities have been assigne
 First, add legal permission. This is a milestone whose **date** we need to research:
 
 ```bash
-vorhersage timeline step waymo-plan.toml legal "Permission for paid driverless service" --date
+predict timeline step waymo-plan.toml legal "Permission for paid driverless service" --date
 ```
 
 Add technical preparation and fleet readiness. Their unknown inputs are
@@ -158,15 +164,15 @@ Add technical preparation and fleet readiness. Their unknown inputs are
 proceed in parallel:
 
 ```bash
-vorhersage timeline step waymo-plan.toml technical "Boston technical readiness"
-vorhersage timeline step waymo-plan.toml fleet "Fleet, depot, and support readiness"
+predict timeline step waymo-plan.toml technical "Boston technical readiness"
+predict timeline step waymo-plan.toml fleet "Fleet, depot, and support readiness"
 ```
 
 Driverless validation must wait for **both** legal permission and technical
 readiness. `--after` expresses that dependency:
 
 ```bash
-vorhersage timeline step waymo-plan.toml validation "Local driverless validation" \
+predict timeline step waymo-plan.toml validation "Local driverless validation" \
   --after legal technical
 ```
 
@@ -174,14 +180,14 @@ Finally, public access must wait for validation and fleet readiness. `--target`
 marks the step whose completion would satisfy our forecasting question:
 
 ```bash
-vorhersage timeline step waymo-plan.toml launch "Paid rides open to the general public" \
+predict timeline step waymo-plan.toml launch "Paid rides open to the general public" \
   --after validation fleet --target
 ```
 
 Read the plan you've built:
 
 ```bash
-vorhersage timeline show waymo-plan.toml
+predict timeline show waymo-plan.toml
 ```
 
 Each step is shown with its prerequisites and unknown input. For example:
@@ -215,14 +221,14 @@ We still need to research when permission might arrive and how long each stage
 could take. Check that the prerequisites make sense, then save the plan:
 
 ```bash
-vorhersage timeline save waymo-plan.toml --project waymo
+predict timeline save waymo-plan.toml --project waymo
 ```
 
 Saving checks for cycles and disconnected steps, then keeps an immutable copy.
 The `.toml` file remains editable. You can ask for its research gaps directly:
 
 ```bash
-vorhersage timeline gaps waymo-plan.toml
+predict timeline gaps waymo-plan.toml
 ```
 
 The output begins with `Unresolved parameters: 5`. In ordinary language, these
@@ -237,7 +243,7 @@ missing dates and durations give us the following research agenda:
 | Public access | How long might the transition from restricted rides to paid, open access take? |
 
 **There is still no probability.** The model has given us specific unknowns to
-investigate. Vorhersage finds missing inputs in the structure we supplied; the
+investigate. Predict finds missing inputs in the structure we supplied; the
 forecaster remains responsible for whether that structure captures the real process.
 
 ### 3. Research the questions and revise your model
@@ -267,7 +273,7 @@ scenarios and assumptions. The archive also includes the original JSON draft for
 reference. Import the findings:
 
 ```bash
-vorhersage --project waymo packet import --from waymo-inputs/evidence.json
+predict --project waymo packet import --from waymo-inputs/evidence.json
 ```
 
 The file you just imported is a **packet**: a saved collection of the findings
@@ -289,7 +295,7 @@ Make that interpretation explicit. First rename the legal milestone to state
 permission. The command updates every step that already refers to `legal`:
 
 ```bash
-vorhersage timeline edit waymo-plan.toml legal --rename state \
+predict timeline edit waymo-plan.toml legal --rename state \
   --description "State permission" \
   --rationale "Separate effective state permission from the remaining Boston commercial arrangements."
 ```
@@ -297,7 +303,7 @@ vorhersage timeline edit waymo-plan.toml legal --rename state \
 Add those local arrangements as a separate step after state permission:
 
 ```bash
-vorhersage timeline step waymo-plan.toml local "Local commercial arrangements" \
+predict timeline step waymo-plan.toml local "Local commercial arrangements" \
   --after state \
   --rationale "Final Boston arrangements depend on the effective state framework; their duration remains uncertain."
 ```
@@ -306,7 +312,7 @@ Validation already waits for state permission and technical readiness. Record
 why you think it can overlap the local commercial process:
 
 ```bash
-vorhersage timeline edit waymo-plan.toml validation --after state technical \
+predict timeline edit waymo-plan.toml validation --after state technical \
   --rationale "Assume driverless validation can overlap local commercial arrangements once state permission and technical readiness are in place."
 ```
 
@@ -314,7 +320,7 @@ Public access now has to wait for **all three**: local arrangements, validation,
 and fleet readiness. `--after` replaces the step's complete prerequisite list:
 
 ```bash
-vorhersage timeline edit waymo-plan.toml launch --after local validation fleet \
+predict timeline edit waymo-plan.toml launch --after local validation fleet \
   --rationale "Paid public access requires local commercial arrangements, driverless validation, and operational readiness."
 ```
 
@@ -324,7 +330,7 @@ unchanged. Importing evidence alone never edits a dependency or supplies a numbe
 Generate a picture directly from the revised plan:
 
 ```bash
-vorhersage timeline diagram waymo-plan.toml --output waymo-timeline.svg
+predict timeline diagram waymo-plan.toml --output waymo-timeline.svg
 ```
 
 Open `waymo-timeline.svg` in a browser. The CLI generates this diagram from the
@@ -352,7 +358,7 @@ Start with **early state permission and an ordinary rollout**. Give this scenari
 22% of the total probability, and explain that judgment:
 
 ```bash
-vorhersage timeline scenario waymo-plan.toml early_normal \
+predict timeline scenario waymo-plan.toml early_normal \
   "Early state permission, ordinary rollout" --probability 22% \
   --rationale "Allow for political obstacles, continued preparation, and a small initial service area. This is a subjective weight, not a measured legislative frequency."
 ```
@@ -362,7 +368,7 @@ that scenario's launch would occur. Fill in its assumptions one at a time. Here
 we assume effective state permission on June 1, 2027:
 
 ```bash
-vorhersage timeline estimate waymo-plan.toml early_normal state \
+predict timeline estimate waymo-plan.toml early_normal state \
   --date "2027-06-01T12:00:00Z" \
   --rationale "An assumed effective date for the early-permission case; the evidence does not identify an enactment date."
 ```
@@ -371,7 +377,7 @@ Next, assume that local commercial arrangements take 120 days **after** state
 permission, following the dependency we recorded earlier:
 
 ```bash
-vorhersage timeline estimate waymo-plan.toml early_normal local --days 120 \
+predict timeline estimate waymo-plan.toml early_normal local --days 120 \
   --rationale "Allow four months for remaining Boston arrangements after state permission. No empirical approval-duration estimate was available."
 ```
 
@@ -384,13 +390,13 @@ local arrangements take much longer. Copy the inputs already entered, assign
 this new scenario 8%, and change the local duration to 600 days:
 
 ```bash
-vorhersage timeline scenario waymo-plan.toml early_local_delay \
+predict timeline scenario waymo-plan.toml early_local_delay \
   "Early state permission, prolonged local delay" --copy-from early_normal \
   --probability 8% \
   --rationale "Local opposition and uncertain preemption leave a distinct risk of delay after state permission."
-vorhersage timeline estimate waymo-plan.toml early_local_delay local --days 600 \
+predict timeline estimate waymo-plan.toml early_local_delay local --days 600 \
   --rationale "Assume prolonged local negotiations or litigation delays public service despite early state permission."
-vorhersage timeline show waymo-plan.toml
+predict timeline show waymo-plan.toml
 ```
 
 The two cases now differ in an explicit, inspectable input. Copying made a
@@ -399,7 +405,7 @@ intact. The view shows each scenario's probability, inputs, reasons, and remaini
 unknowns.
 
 **We have assigned only 30% of the scenario probability so far**, and have not
-filled every duration. Vorhersage leaves this incomplete. It will not rescale the
+filled every duration. Predict leaves this incomplete. It will not rescale the
 two weights to 100% or call 30% the forecast. For a complete calculation, finish
 the inputs, assign probabilities across all cases totaling 100%, and explain how
 the cases cover distinct possible outcomes.
@@ -433,8 +439,8 @@ The saved researched model is named `waymo`, version 1. In the commands below,
 Save it and calculate its schedules:
 
 ```bash
-vorhersage --project waymo timeline add --from waymo-inputs/model.json --format text
-vorhersage --project waymo timeline analyze waymo@1 --format text
+predict --project waymo timeline add --from waymo-inputs/model.json --format text
+predict --project waymo timeline analyze waymo@1 --format text
 ```
 
 For the early-permission scenario, the package computes:
@@ -472,7 +478,7 @@ same calculation with descriptive labels:
 
 **Probability of qualifying launch = 22% + 12% + 5% = 39%.**
 
-The forecaster assigns the weights; Vorhersage calculates which scenarios meet
+The forecaster assigns the weights; Predict calculates which scenarios meet
 the deadline and adds their weights. It checks that weights sum to 100% and
 requires an explanation of how the scenarios cover distinct possible outcomes.
 It cannot establish that the chosen weights are well calibrated.
@@ -489,9 +495,9 @@ Suppose you think public access will take six months longer than the model allow
 You can change that assumption without editing the full model:
 
 ```bash
-vorhersage --project waymo timeline shift waymo@1 --parameter public_access --days 180 \
+predict --project waymo timeline shift waymo@1 --parameter public_access --days 180 \
   --name slower-access --rationale "Public access takes six months longer" --format text
-vorhersage --project waymo timeline compare waymo@1 slower-access@1 --format text
+predict --project waymo timeline compare waymo@1 slower-access@1 --format text
 ```
 
 `public_access` names the final stage in the model. The command adds 180 elapsed
@@ -524,7 +530,7 @@ under those particular timings. These are assumption checks, not confidence inte
 ### 7. Open a report you can interrogate
 
 ```bash
-vorhersage --project waymo timeline report waymo@1 --compare slower-access@1 --output waymo.html --format text
+predict --project waymo timeline report waymo@1 --compare slower-access@1 --output waymo.html --format text
 ```
 
 Open **`waymo.html`** in your browser. It works offline. Select a scenario to see
@@ -575,7 +581,7 @@ It carries a question through assessment, review, and an issued prediction,
 preserves revisions, and schedules follow-up work.
 
 You can export a complete question as HTML or LaTeX. **[Read a finished HTML
-report](https://expectedparrot.github.io/vorhersage/examples/nyc-2026-09-16/)**
+report](https://expectedparrot.github.io/predict/examples/nyc-2026-09-16/)**
 to see the question, research, methodology, calculations, prediction history,
 and limitations together.
 
@@ -597,7 +603,7 @@ multiplication of independent probabilities.
 
 The forecasting literature informs that design:
 
-| Research | What it motivates in Vorhersage |
+| Research | What it motivates in Predict |
 |---|---|
 | [Halawi et al., *Approaching Human-Level Forecasting with Language Models* (2024)](https://arxiv.org/abs/2402.18563): a system combining retrieval, forecasting, and aggregation. | Keep research and probability assessment explicit; compare methods with the same evidence to investigate where improvements come from. |
 | [Karger et al., *ForecastBench* (2025, v5)](https://arxiv.org/abs/2409.19839v5): prospective evaluation on questions unresolved at submission. | Preserve issue times and information cutoffs; distinguish prospective forecasts from historical replay. |
@@ -616,7 +622,7 @@ replay and the limits of procedural checklists.
 Start with the question itself:
 
 ```bash
-vorhersage start "Will our app launch before January 1, 2030?" --project launch
+predict start "Will our app launch before January 1, 2030?" --project launch
 ```
 
 The CLI asks you to define what counts, the deadline, and the sources that will
@@ -624,13 +630,13 @@ settle the outcome. Supply them with `define`, or include `--deadline`, `--yes`,
 and `--source` in the initial `start` command. Once defined, the research workflow
 begins automatically.
 
-Use `vorhersage show --project launch` to read progress and
-`vorhersage next --project launch --output task.json` to get the next task and
+Use `predict show --project launch` to read progress and
+`predict next --project launch --output task.json` to get the next task and
 answer template. You can fill the task file yourself or work with an agent.
 New studies first identify missing facts and how to obtain them—ask you, search,
 make an explicit assumption, or retain uncertainty. Model inputs record what the
 evidence actually measures and what assumptions connect it to the forecast.
-`vorhersage report --project launch` exports the recorded work as HTML.
+`predict report --project launch` exports the recorded work as HTML.
 The [single-question guide](docs/SINGLE_QUESTION.md) walks through an answer,
 submission, review, and report export.
 
@@ -643,7 +649,7 @@ preserves its tasks, evidence, and research contract; export a fresh task afterw
 Historical runs and frozen experiments remain fixed.
 
 Authored forecasts have a separate offline fidelity check:
-`vorhersage report check --context analysis/forecast-report-context.json
+`predict report check --context analysis/forecast-report-context.json
 --report writeup/report.md --claims analysis/report-claims.json`.
 The installed `guide` describes the claim inventory. It checks recorded numbers,
 dates, source links and declared arithmetic; source reading and semantic review
@@ -658,15 +664,15 @@ show you the model and the assumptions you should review, alongside the number.
 Copy this block into your coding agent along with a forecasting question:
 
 ```text
-Use Vorhersage to research my forecasting question and produce a sourced HTML
+Use Predict to research my forecasting question and produce a sourced HTML
 report. If I haven't supplied a question, ask for one.
 
 Install uv if needed: https://docs.astral.sh/uv/getting-started/installation/
-Then install Vorhersage and EDSL's ep command together:
+Then install Predict and EDSL's ep command together:
 
 uv tool install --python 3.11 --with-executables-from \
   "edsl @ git+https://github.com/expectedparrot/edsl.git@main" \
-  "vorhersage @ git+https://github.com/expectedparrot/vorhersage.git@main"
+  "predict @ git+https://github.com/expectedparrot/predict.git@main"
 export PATH="$(uv tool dir --bin):$PATH"
 
 Reuse an existing Expected Parrot login; otherwise run this and let me
@@ -676,7 +682,7 @@ ep auth login
 
 Read the installed guide, then create or resume a project:
 
-vorhersage guide
+predict guide
 
 For a new single-question study, use `start` and supply the agreed event
 definition. Set --forecaster to your agent name. Use `next --output` and
@@ -705,7 +711,7 @@ portfolio, follow the guide's explicit question and run commands.
 
 This installs from GitHub and requires Git; uv supplies Python 3.11 if needed.
 EDSL provides `ep` for Expected Parrot authentication and model execution.
-Vorhersage's core workflow, calculations and exports also work locally without
+Predict's core workflow, calculations and exports also work locally without
 an account. Model and research services are chosen by the agent or configured
 workers. For a persistent shell setup, run `uv tool update-shell`.
 
@@ -730,11 +736,11 @@ workers. For a persistent shell setup, run `uv tool update-shell`.
 For a source checkout:
 
 ```bash
-git clone https://github.com/expectedparrot/vorhersage.git
-cd vorhersage
+git clone https://github.com/expectedparrot/predict.git
+cd predict
 uv venv --python 3.11
 uv pip install -e . pytest
-.venv/bin/vorhersage guide
+.venv/bin/predict guide
 .venv/bin/python -m pytest -q
 ```
 
@@ -742,10 +748,10 @@ The implementation separates responsibilities:
 
 | Code | Responsibility |
 |---|---|
-| [Timeline calculations](src/vorhersage/timeline.py) | Validate declared dependencies, compute schedules, and compare assumptions. The calculation functions also work without a project database. |
-| [Evidence](src/vorhersage/evidence.py) and [store](src/vorhersage/store.py) | Capture provenance and preserve immutable artifacts in transactional SQLite storage. |
-| [Workflow](src/vorhersage/workflow.py) | Advance research and review tasks, accept submissions, and issue forecasts. |
-| [CLI](src/vorhersage/cli.py) and [terminal views](src/vorhersage/timeline_text.py) | Parse commands and present results; the same domain functions serve JSON and readable output. |
+| [Timeline calculations](src/predict/timeline.py) | Validate declared dependencies, compute schedules, and compare assumptions. The calculation functions also work without a project database. |
+| [Evidence](src/predict/evidence.py) and [store](src/predict/store.py) | Capture provenance and preserve immutable artifacts in transactional SQLite storage. |
+| [Workflow](src/predict/workflow.py) | Advance research and review tasks, accept submissions, and issue forecasts. |
+| [CLI](src/predict/cli.py) and [terminal views](src/predict/timeline_text.py) | Parse commands and present results; the same domain functions serve JSON and readable output. |
 
 The core package requires Python 3.11+ and Flyvbjerg. EDSL and Epiq are optional
 integrations. The current implementation targets small

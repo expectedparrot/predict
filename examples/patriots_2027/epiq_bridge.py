@@ -17,8 +17,8 @@ from pathlib import Path
 from evidence_packet import fingerprint, materialize_case, validate_packet
 from simulate import HERE, replay, save
 
-ACTOR = 'agent:vorhersage-import'
-PROJECT_NAME = 'Vorhersage Patriots evidence integration'
+ACTOR = 'agent:predict-import'
+PROJECT_NAME = 'Predict Patriots evidence integration'
 
 
 class Epiq:
@@ -49,7 +49,7 @@ class Epiq:
 def import_documents(case):
     """Build narrow, inspectable Epiq schema and atomic evidence/claim batch."""
     entities = [{'kind': 'ResearchEntity', 'name': e['name'],
-                 'attributes': {'vorhersage_id': e['id']}} for e in case['entities']]
+                 'attributes': {'predict_id': e['id']}} for e in case['entities']]
     entity_names = {e['id']: e['name'] for e in case['entities']}
     questions = [
         {'name': 'source_capture', 'subject_kind': 'ResearchCapture', 'value_type': 'Json'},

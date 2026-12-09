@@ -7,10 +7,10 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from vorhersage import study, study_text, timeline, research_model
-from vorhersage.common import Error
-from vorhersage.store import Store
-from vorhersage.workflow import Workflow
+from predict import study, study_text, timeline, research_model
+from predict.common import Error
+from predict.store import Store
+from predict.workflow import Workflow
 from test_workflow import packet, payload, stamp
 from test_timeline import model, weighted
 
@@ -103,7 +103,7 @@ class StudyTests(unittest.TestCase):
         self.w = Workflow(self.project)
 
     def cli(self, *args, success=True):
-        result = subprocess.run([sys.executable, "-m", "vorhersage", *map(str, args)],
+        result = subprocess.run([sys.executable, "-m", "predict", *map(str, args)],
                                 cwd=self.root, capture_output=True, text=True, timeout=30)
         self.assertEqual(result.returncode, 0 if success else 1, result.stderr)
         return result.stdout if success else result.stderr
@@ -284,7 +284,7 @@ class StudyTests(unittest.TestCase):
     def test_expired_live_run_is_blocked_and_no_task_file_is_written(self):
         self.begin("--kind", "real")
         from unittest.mock import patch
-        with patch("vorhersage.workflow.now", return_value=stamp(11)):
+        with patch("predict.workflow.now", return_value=stamp(11)):
             result = study.show(self.w.store)
             self.assertEqual(result["stage"], "blocked")
             self.assertIn("deadline passed", study_text.render(result))

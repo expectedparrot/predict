@@ -9,10 +9,10 @@ import math
 import re
 from pathlib import Path
 
-from vorhersage.backtesting import start_case, validate_cases
-from vorhersage.common import digest, load, now, require
-from vorhersage.schemas import TEXT, PROB, array, enum, obj, validate
-from vorhersage.workflow import Workflow
+from predict.backtesting import start_case, validate_cases
+from predict.common import digest, load, now, require
+from predict.schemas import TEXT, PROB, array, enum, obj, validate
+from predict.workflow import Workflow
 
 MODELS = ["gemini-2.5-flash", "gemini-3.1-pro-preview"]
 PLAIN = obj({"probability": PROB, "rationale": TEXT, "recognizes_outcome": enum(True, False)})

@@ -1,7 +1,7 @@
 # Optional generic scenario calculation
 
 ```bash
-.venv/bin/vorhersage scenario --from examples/workbench_extensions/mixture.json
+.venv/bin/predict scenario --from examples/workbench_extensions/mixture.json
 ```
 
 The fictional readiness mixture yields 52%. Varying the declared assumption

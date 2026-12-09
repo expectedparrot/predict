@@ -9,7 +9,7 @@ import unittest
 from unittest.mock import patch
 from pathlib import Path
 
-from vorhersage.common import Error
+from predict.common import Error
 
 EXAMPLE = Path(__file__).resolve().parents[1] / "examples/airo"
 spec = importlib.util.spec_from_file_location("airo_edsl_driver", EXAMPLE / "edsl_pilot.py")

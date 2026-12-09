@@ -5,10 +5,10 @@ import sys
 
 import pytest
 
-from vorhersage import reference_research, report_context, study
-from vorhersage.common import Error, canonical, now
-from vorhersage.store import Store
-from vorhersage.workflow import Workflow
+from predict import reference_research, report_context, study
+from predict.common import Error, canonical, now
+from predict.store import Store
+from predict.workflow import Workflow
 from test_study import intake, study_payload
 from test_workflow import packet, question, run_spec, stamp
 
@@ -219,7 +219,7 @@ def test_default_study_budgets_and_cli_extension(tmp_path):
     task = study.next_task(w)
     assert task["budget"]["searches_remaining"] == 60
     assert task["budget"]["extra_tasks_remaining"] == 8
-    result = subprocess.run([sys.executable, "-m", "vorhersage", "budget", "--project", str(tmp_path),
+    result = subprocess.run([sys.executable, "-m", "predict", "budget", "--project", str(tmp_path),
                              "--max-searches", "80", "--reason", "Verify partial outcomes"], capture_output=True, text=True)
     assert result.returncode == 0, result.stderr
     assert json.loads(result.stdout)["data"]["budget"]["searches_remaining"] == 80

@@ -5,8 +5,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from vorhersage.store import Store
-from vorhersage.workflow import Workflow
+from predict.store import Store
+from predict.workflow import Workflow
 
 
 class SetupTests(unittest.TestCase):
@@ -19,7 +19,7 @@ class SetupTests(unittest.TestCase):
                          "--yes", "The app is publicly available before the deadline.", "--source", "Public release log"]
 
     def cli(self, *args, success=True):
-        result = subprocess.run([sys.executable, "-m", "vorhersage", *map(str, args)],
+        result = subprocess.run([sys.executable, "-m", "predict", *map(str, args)],
                                 cwd=self.root, capture_output=True, text=True)
         self.assertEqual(result.returncode, 0 if success else 1, result.stderr)
         return json.loads(result.stdout if success else result.stderr)

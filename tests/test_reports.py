@@ -6,10 +6,10 @@ import sys
 
 import pytest
 
-from vorhersage import reports, workbench
-from vorhersage.common import Error, digest
-from vorhersage.workflow import Workflow
-from vorhersage.store import Store
+from predict import reports, workbench
+from predict.common import Error, digest
+from predict.workflow import Workflow
+from predict.store import Store
 from test_workbench import case, initial, plan, checkpoint, finish, post
 from test_workflow import question, packet, run_spec, finish as finish_run
 
@@ -71,7 +71,7 @@ def test_cli_question_report_includes_workbench_and_explicit_attachments(case, t
     before = workbench.status(w.store, cid)
     for extension in ("html", "tex", "json"):
         output = tmp_path / ("question." + extension)
-        proc = subprocess.run([sys.executable, "-m", "vorhersage", "--project", str(w.store.root),
+        proc = subprocess.run([sys.executable, "-m", "predict", "--project", str(w.store.root),
             "report", "--question", "factory", "--output", str(output), "--attachment", str(attachment)],
             capture_output=True, text=True)
         assert proc.returncode == 0, proc.stderr
@@ -122,7 +122,7 @@ def test_report_formats_fail_clearly_and_do_not_overwrite_attachment(case, tmp_p
     assert json.loads(attachment.read_text()) == {"parameter": 3}
     with pytest.raises(Error, match="Choose --format"):
         workbench.report(w.store, cid, tmp_path / "report.pdf")
-    proc = subprocess.run([sys.executable, "-m", "vorhersage", "--project", str(w.store.root),
+    proc = subprocess.run([sys.executable, "-m", "predict", "--project", str(w.store.root),
                            "report", "--question", "factory", "--format", "latex"], text=True, capture_output=True)
     assert proc.returncode == 1
     assert "require --output" in json.loads(proc.stderr)["errors"][0]["message"]

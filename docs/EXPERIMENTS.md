@@ -39,9 +39,9 @@ After registering a method and importing evidence packets, create `arm.json`:
 ```
 
 ```bash
-vorhersage arm add --from arm.json --project PROJECT
-vorhersage arm list --project PROJECT
-vorhersage arm show ARM_ID --project PROJECT
+predict arm add --from arm.json --project PROJECT
+predict arm list --project PROJECT
+predict arm show ARM_ID --project PROJECT
 ```
 
 Use returned artifact IDs for `method_id` and `arm_ids`. Arm registration freezes
@@ -145,7 +145,7 @@ advantages must be measured, not inferred from the registered configuration.
 
 ## Existing method-only experiments
 
-Vorhersage supports versioned `MethodSpec` and `ExperimentSpec` records through
+Predict supports versioned `MethodSpec` and `ExperimentSpec` records through
 the `method` and `experiment` JSON schemas. A method specifies how an agent should
 complete the workflow; an experiment freezes a comparison across methods,
 questions, and repetitions. Registering and starting an experiment make no model
@@ -160,7 +160,7 @@ not yet implement controlled comparisons of live research strategies.
 From an installed checkout, choose a new output directory:
 
 ```bash
-python examples/method_comparison/walkthrough.py /tmp/vorhersage-method-comparison
+python examples/method_comparison/walkthrough.py /tmp/predict-method-comparison
 ```
 
 The example registers direct-judgment and conditional-decomposition methods,
@@ -201,9 +201,9 @@ about which procedure produces better real forecasts.
 ```
 
 ```bash
-vorhersage --project PROJECT method add --from outside-view.json
-vorhersage --project PROJECT method list
-vorhersage --project PROJECT method show METHOD_ID
+predict --project PROJECT method add --from outside-view.json
+predict --project PROJECT method list
+predict --project PROJECT method show METHOD_ID
 ```
 
 The returned `method_id` identifies an immutable artifact. Registering identical
@@ -259,11 +259,11 @@ registered packets for each question. An empty packet list is allowed for an
 explicit question-only experiment; research tasks must then report unknowns.
 
 ```bash
-vorhersage --project PROJECT experiment add --from experiment.json
-vorhersage --project PROJECT experiment show EXPERIMENT_ID
-vorhersage --project PROJECT experiment start EXPERIMENT_ID
-vorhersage --project PROJECT experiment run EXPERIMENT_ID --max-tasks 20
-vorhersage --project PROJECT experiment status EXPERIMENT_ID
+predict --project PROJECT experiment add --from experiment.json
+predict --project PROJECT experiment show EXPERIMENT_ID
+predict --project PROJECT experiment start EXPERIMENT_ID
+predict --project PROJECT experiment run EXPERIMENT_ID --max-tasks 20
+predict --project PROJECT experiment status EXPERIMENT_ID
 ```
 
 `start` atomically creates the full question × method × repetition matrix; repeating
@@ -311,7 +311,7 @@ interpret the worker's model configuration. See the
 [offline worker](../examples/method_comparison/worker.py) for an executable example.
 
 Use absolute executable/script paths and pin the worker's code and environment
-outside Vorhersage. Registration freezes argv, configuration and instructions, but
+outside Predict. Registration freezes argv, configuration and instructions, but
 does not copy executable files, model weights or credentials. Put credentials in
 the worker environment, not in the stored JSON configuration. Provider-side seeds,
 when supported by your worker, belong in its configuration; `order_seed` controls
@@ -324,7 +324,7 @@ Resolve questions through the ordinary `resolve` command, with outcome evidence.
 Then specify an explicit resolution-knowledge snapshot:
 
 ```bash
-vorhersage --project PROJECT experiment evaluate EXPERIMENT_ID \
+predict --project PROJECT experiment evaluate EXPERIMENT_ID \
   --resolution-as-of 2026-09-21T12:00:00Z
 ```
 

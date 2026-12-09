@@ -81,7 +81,7 @@ not verification of its performance claims or internal architecture.
 [Public site, checked September 9, 2026](https://futuresearch.ai/)
 
 The reusable-findings database and maintained world model discussed here are
-design ideas for Vorhersage. We should not describe our proposed schema as
+design ideas for Predict. We should not describe our proposed schema as
 FutureSearch's implementation. The transferable question is whether research
 can improve multiple forecasts rather than being discarded after one answer.
 
@@ -370,7 +370,7 @@ arithmetic and validation, a research coverage gate for the second case, depende
 lookup, and hypothetical scoring. Thirteen behavioral tests passed at the end
 of that implementation. Source captures are transcriptions, not raw page archives.
 
-Not implemented: the general Vorhersage package CLI, SQLite findings store, live
+Not implemented: the general Predict package CLI, SQLite findings store, live
 research execution, general scheduling, automatic monitoring and resolution,
 fitted football models, or a validated forecasting improvement. The hypothetical
 scores are examples; the actual championship outcome remains unresolved.
@@ -426,14 +426,14 @@ fictional cases rather than storing the user's personal transcript.
 The [Epiq integration](examples/patriots_2027/EPIQ_INTEGRATION.md) now exercises
 the proposed storage boundary. Sixteen captures and fifteen findings are stored
 through Epiq's CLI, then selected from a consistent snapshot into a portable
-packet. Vorhersage reconstructs its evidence from those records, retains their
+packet. Predict reconstructs its evidence from those records, retains their
 claim/evidence IDs, and reproduces the 6.048% researched judgment. The original
 research cutoff and actual Epiq import times remain separate.
 
 The suite now has 21 passing tests. Withdrawing a required Epiq claim blocks a
 new freeze while the earlier packet remains replayable. This supports using
 Epiq for shared research memory and retaining forecasting-specific state in
-Vorhersage. It does not establish automatic research, probability updating,
+Predict. It does not establish automatic research, probability updating,
 general retrieval or better accuracy; the agent judgments are still fixtures.
 
 ### Earlier notes and examples

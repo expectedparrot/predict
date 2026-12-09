@@ -11,11 +11,11 @@ import math
 from datetime import timedelta
 from pathlib import Path
 
-from vorhersage import experiments
-from vorhersage.common import digest, load, now, require, time
-from vorhersage.schemas import check
-from vorhersage.store import Store
-from vorhersage.workflow import Workflow
+from predict import experiments
+from predict.common import digest, load, now, require, time
+from predict.schemas import check
+from predict.store import Store
+from predict.workflow import Workflow
 
 HERE = Path(__file__).resolve().parent
 OLD = HERE.parent / "cpi_arms_20260917/run"
@@ -251,7 +251,7 @@ def report():
                    "repetition": trial["repetition"], "forecast_id": trial["forecast_id"]}
             submission = OUT / "assessment/submissions" / (trial["trial_id"] + ".json")
             if submission.exists():
-                from vorhersage.scenarios import calculate
+                from predict.scenarios import calculate
                 p = load(submission)["payload"]
                 row["assessment_probability"] = p["probability"] if p["method"] == "judgment" else calculate({k: p[k] for k in ("scenarios", "partition_justification")})["probability"]
             if trial["forecast_id"]:

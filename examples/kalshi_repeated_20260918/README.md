@@ -38,12 +38,12 @@ dates. Do not pool the calls as 126 independent examples for fitting a correctio
 
 ## Improvements implemented before inference
 
-- Package helper `vorhersage.market_screen.screen_market_mentions`, policy
+- Package helper `predict.market_screen.screen_market_mentions`, policy
   `market-mentions-v2`, retains narrow complete denials as audit flags without
   automatically excluding them. Other references require recorded content review
   before any target reveal. Source screening remains strict. Prior studies retain
   their original rules and results.
-- Package helper `vorhersage.market_evaluation.score_draws` separately measures
+- Package helper `predict.market_evaluation.score_draws` separately measures
   expected single-call loss, loss of the averaged forecast, sample SD, range,
   RMSE, and outside-spread distance. Missing draws are never imputed.
 - The new study requires all three repetitions in both conditions for every model

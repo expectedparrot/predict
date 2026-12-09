@@ -6,10 +6,10 @@ from pathlib import Path
 
 import pytest
 
-from vorhersage import market_data, workbench
-from vorhersage.common import Error, digest, now, time
-from vorhersage.evidence import capture_bundle
-from vorhersage.workflow import Workflow
+from predict import market_data, workbench
+from predict.common import Error, digest, now, time
+from predict.evidence import capture_bundle
+from predict.workflow import Workflow
 
 
 def snapshot(venue="kalshi", market_id="DEMO", bid=.69, ask=.71):
@@ -253,7 +253,7 @@ def test_report_escapes_untrusted_research_text(case, tmp_path):
 
 
 def test_cli_workbench_schema_is_discoverable():
-    result = subprocess.run([sys.executable, "-m", "vorhersage", "schema", "workbench_plan"], text=True, capture_output=True)
+    result = subprocess.run([sys.executable, "-m", "predict", "schema", "workbench_plan"], text=True, capture_output=True)
     assert result.returncode == 0, result.stderr
     assert "higher_if" in json.loads(result.stdout)["data"]["required"]
 

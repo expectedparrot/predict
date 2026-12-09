@@ -5,9 +5,9 @@ from pathlib import Path
 from statistics import mean
 
 from batch import CONDITIONS, MODELS, OUT, transport_module, verify_seals, write
-from vorhersage.common import digest, load, now, require
-from vorhersage.schemas import check
-from vorhersage.workflow import Workflow, verify_refs
+from predict.common import digest, load, now, require
+from predict.schemas import check
+from predict.workflow import Workflow, verify_refs
 
 
 def main():

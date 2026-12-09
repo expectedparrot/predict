@@ -5,9 +5,9 @@ import argparse
 import json
 from pathlib import Path
 
-from vorhersage.common import now
-from vorhersage.evidence import Epiq
-from vorhersage.workflow import Workflow
+from predict.common import now
+from predict.evidence import Epiq
+from predict.workflow import Workflow
 
 
 def run(project, db, source):

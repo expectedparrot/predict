@@ -8,11 +8,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from vorhersage.common import Error
-from vorhersage.odds import calculate
-from vorhersage.store import Store
-from vorhersage.widget import export
-from vorhersage.workflow import Workflow
+from predict.common import Error
+from predict.odds import calculate
+from predict.store import Store
+from predict.widget import export
+from predict.workflow import Workflow
 from test_workflow import packet, question, response, run_spec
 
 
@@ -165,7 +165,7 @@ class LedgerWorkflowTests(unittest.TestCase):
         self.assertIn('\\u003c/script', html)
         with self.w.store.connect() as c:
             self.assertEqual(before, Store.artifact(c, fid))
-        command = [sys.executable, "-m", "vorhersage", "--project", self.tmp.name,
+        command = [sys.executable, "-m", "predict", "--project", self.tmp.name,
                    "export-widget", fid, "--output", str(output)]
         run = subprocess.run(command, text=True, capture_output=True)
         self.assertEqual(run.returncode, 0, run.stderr)

@@ -1,11 +1,11 @@
 """Build a new, Firecrawl-assisted evidence arm from saved retrieval receipts."""
 import json
 from pathlib import Path
-from vorhersage.common import digest, now
-from vorhersage.store import Store
+from predict.common import digest, now
+from predict.store import Store
 
 HERE = Path(__file__).resolve().parent
-TMP = Path('/private/tmp/vorhersage_real_research')
+TMP = Path('/private/tmp/predict_real_research')
 OUT = HERE / 'run' / 'packets'
 
 def main():

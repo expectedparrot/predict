@@ -9,12 +9,12 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, urlsplit
 from urllib.request import Request, urlopen
 
-from vorhersage import research
-from vorhersage.backtesting import FORMAT, validate_cases
-from vorhersage.common import Error, digest, load, now, require, time
-from vorhersage.schemas import check
-from vorhersage.store import Store
-from vorhersage.workflow import Workflow
+from predict import research
+from predict.backtesting import FORMAT, validate_cases
+from predict.common import Error, digest, load, now, require, time
+from predict.schemas import check
+from predict.store import Store
+from predict.workflow import Workflow
 
 ROOT = Path(__file__).resolve().parent
 SLUG = "metaculus-cup-summer-2026"
@@ -29,7 +29,7 @@ def save(path, value):
 
 
 def get(path):
-    headers = {"Accept": "application/json", "User-Agent": "vorhersage-cup-replay/1"}
+    headers = {"Accept": "application/json", "User-Agent": "predict-cup-replay/1"}
     token = (os.environ.get("METACULUS_API_TOKEN") or os.environ.get("METACULUS_API_KEY", "")).strip()
     require(token, "Set METACULUS_API_TOKEN from Metaculus account settings > API Access. "
             "All API requests require authentication.", "missing_api_key")

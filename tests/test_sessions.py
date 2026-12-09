@@ -7,12 +7,12 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from vorhersage import sessions as js
-from vorhersage.common import Error, now
-from vorhersage.evaluation import evaluate
-from vorhersage.relations import add as add_relation
-from vorhersage.store import Store
-from vorhersage.workflow import Workflow
+from predict import sessions as js
+from predict.common import Error, now
+from predict.evaluation import evaluate
+from predict.relations import add as add_relation
+from predict.store import Store
+from predict.workflow import Workflow
 from test_workflow import question, packet, stamp
 
 
@@ -269,7 +269,7 @@ class SessionTests(unittest.TestCase):
         id = js.start(self.s, spec)["session_id"]
         js.submit(self.s, id, self.submission(cells))
         final = {"expected_revision": 1, "idempotency_key": "finish", "rationale": "Test eligibility"}
-        with patch("vorhersage.sessions.now", return_value=stamp(3)):
+        with patch("predict.sessions.now", return_value=stamp(3)):
             with self.assertRaisesRegex(Error, "event deadline"):
                 js.finalize(self.s, id, final)
         self.w.resolve({"question_id": "early", "question_version": 2, "outcome": "yes", "known_at": now(),

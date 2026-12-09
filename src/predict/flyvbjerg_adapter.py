@@ -1,6 +1,6 @@
 """Small, optional bridge for validating Flyvbjerg frozen analyses.
 
-Flyvbjerg remains an external package and workspace. Vorhersage records the
+Flyvbjerg remains an external package and workspace. Predict records the
 analysis identity and validates a supplied exported ``analysis.json`` without
 importing or executing Flyvbjerg.
 """

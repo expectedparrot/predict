@@ -43,7 +43,7 @@ Completion adds another hurdle. The Fin announcement itself separated signing fr
 
 ## What was actually run
 
-Two prospective Vorhersage workflows completed: starting judgment → drivers → five research domains → assessment → objections in both directions → issue. Research preceded workflow registration, so the prior task records the evidence-conditioned starting judgment. There was no preregistered pre-research prior or independent Bayesian update.
+Two prospective Predict workflows completed: starting judgment → drivers → five research domains → assessment → objections in both directions → issue. Research preceded workflow registration, so the prior task records the evidence-conditioned starting judgment. There was no preregistered pre-research prior or independent Bayesian update.
 
 This is one assistant's researched judgment, with no external model panel, market-implied probability, or fitted forecasting model. The two contracts share evidence and an event group and should not be treated as independent evaluation cases.
 

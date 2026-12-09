@@ -228,7 +228,7 @@ class Epiq:
         check(selection, "epiq_selection")
         known_at = selection.get("known_at", now())
         require(time(known_at) <= time(now()), "Epiq known_at cannot be in the future.")
-        with tempfile.TemporaryDirectory(prefix="vorhersage-epiq-") as directory:
+        with tempfile.TemporaryDirectory(prefix="predict-epiq-") as directory:
             snapshot = Path(directory) / "snapshot.sqlite"
             self.call("export", "--format", "sqlite", "--output-path", str(snapshot))
             frozen = Epiq(snapshot, self.source)
@@ -284,7 +284,7 @@ class Epiq:
         # Refresh at today's information and recording cutoffs, retaining selected cells.
         selection = {"cells": packet["epiq"]["selection"]["cells"], "information_as_of": now()}
         # A contested/retracted cell should be reported rather than preventing other comparisons.
-        with tempfile.TemporaryDirectory(prefix="vorhersage-check-") as directory:
+        with tempfile.TemporaryDirectory(prefix="predict-check-") as directory:
             snapshot = Path(directory) / "snapshot.sqlite"
             self.call("export", "--format", "sqlite", "--output-path", str(snapshot))
             client = Epiq(snapshot, self.source)

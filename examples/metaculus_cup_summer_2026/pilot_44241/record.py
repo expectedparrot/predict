@@ -1,8 +1,8 @@
 """Save authored workflow submissions and receipts for the pilot."""
 import json
 from pathlib import Path
-from vorhersage.common import load
-from vorhersage.workflow import Workflow
+from predict.common import load
+from predict.workflow import Workflow
 
 ROOT = Path(__file__).resolve().parent
 W = Workflow(ROOT / "project")

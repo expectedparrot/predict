@@ -1,11 +1,11 @@
-# Operating Vorhersage
+# Operating Predict
 
 For research capture, provenance audits, optional scenario mixtures, reference-case
 queries, related-question checks, and executable monitoring, see
 [Research and monitoring](RESEARCH_AND_MONITORING.md). Existing 0.1 projects remain
 readable; the original commands below continue to work.
 
-Vorhersage is a deterministic Python CLI for binary-event forecasting. The
+Predict is a deterministic Python CLI for binary-event forecasting. The
 driving agent searches, interprets evidence and supplies probability judgments.
 The package stores state, validates tasks, performs declared calculations,
 preserves forecasts, tracks review work, and evaluates resolved predictions.
@@ -31,10 +31,10 @@ and [model challenge examples](MODEL_CHALLENGE.md).
 Use `evidence add` to capture findings with tool-recorded timestamps,
 `submit --task TASK --answer ANSWER` to preserve task identifiers, and
 `revise --reason REASON --evidence PACKET:RECORD` after new evidence arrives.
-Run `vorhersage guide` after installing to read these requirements and the model
+Run `predict guide` after installing to read these requirements and the model
 input paths. `--project` works before or after any subcommand.
 
-For the final report, export `vorhersage report context --project PROJECT
+For the final report, export `predict report context --project PROJECT
 --output analysis/forecast-report-context.json`. Read its completion status,
 selected prediction, evidence, and writing guidance, consulting full material for
 omitted details. Author the explanation from these records. In `ep-agent`, load
@@ -57,12 +57,12 @@ full control over question versions, run selection, cutoffs, and revisions.
 Create a project and a real question in one command:
 
 ```bash
-vorhersage init product-launch \
+predict init product-launch \
   --question "Will our app launch publicly before January 1, 2030?" \
   --deadline 2030-01-01 \
   --yes "The app is available to all customers before the deadline." \
   --source "Our public release log"
-vorhersage --project product-launch run start product-launch
+predict --project product-launch run start product-launch
 ```
 
 The question ID defaults to the project directory name. The built-in `general`
@@ -82,7 +82,7 @@ A failed question registration leaves no partial project.
 Add another question to an existing project with the same options:
 
 ```bash
-vorhersage --project product-launch question add "Will the Android release follow before February 1, 2030?" \
+predict --project product-launch question add "Will the Android release follow before February 1, 2030?" \
   --id android --deadline 2030-02-01 \
   --yes "The Android app is publicly available before the deadline." \
   --source "Our public release log"
@@ -98,31 +98,31 @@ and declare `--research-status in_progress` or `completed` if research has alrea
 begun. Start returns the run ID and the `next` command to continue.
 
 Install using the [agent quickstart](../README.md#copy-and-paste-into-an-agent),
-then run `vorhersage guide` for the built-in overview. The examples below assume
-`vorhersage` is on your PATH; in a source checkout you can use
-`.venv/bin/vorhersage`. Commands use the current directory as the project.
+then run `predict guide` for the built-in overview. The examples below assume
+`predict` is on your PATH; in a source checkout you can use
+`.venv/bin/predict`. Commands use the current directory as the project.
 Change into your study once with `cd`; no `--project`
 flag is needed there. To address another project, put `--project PATH` before
 the command. It selects a directory containing `.vorhersage/state.sqlite`.
 Input file paths remain relative to your current directory.
 
 ```bash
-vorhersage version
-vorhersage guide
-vorhersage init /tmp/my-forecast-study --name "My forecast study"
+predict version
+predict guide
+predict init /tmp/my-forecast-study --name "My forecast study"
 cd /tmp/my-forecast-study
-vorhersage schema question
-vorhersage question add --from question.json
-vorhersage schema run
-vorhersage run start --from run.json
+predict schema question
+predict question add --from question.json
+predict schema run
+predict run start --from run.json
 ```
 
 Author the JSON files using the returned schemas. `--from -` accepts stdin. Run
 creation returns `data.run_id` and an exact, read-only next action. Continue:
 
 ```bash
-vorhersage next --run RUN_ID
-vorhersage submit --run RUN_ID --from result.json
+predict next --run RUN_ID
+predict submit --run RUN_ID --from result.json
 ```
 
 `next` returns the current task, its payload schema, submission schema, remaining
@@ -232,14 +232,14 @@ is legitimate.
 ## Obtain evidence through Epiq
 
 Epiq owns shared factual research. Use its existing interface to add evidence,
-claims and corrections. Vorhersage reads Epiq through its CLI and never writes
+claims and corrections. Predict reads Epiq through its CLI and never writes
 Epiq's SQLite tables directly.
 
 ```bash
-vorhersage epiq search \
+predict epiq search \
   --db /path/to/research.sqlite --kind Company --text factory
-vorhersage schema epiq_selection
-vorhersage epiq freeze \
+predict schema epiq_selection
+predict epiq freeze \
   --db /path/to/research.sqlite --from selection.json
 ```
 
@@ -331,10 +331,10 @@ references, costs, and exact input hashes. Issuance ends that run's task sequenc
 and puts it in `waiting`; it does not resolve the event.
 
 ```bash
-vorhersage monitor
-vorhersage epiq check \
+predict monitor
+predict epiq check \
   --db /path/to/research.sqlite --packet PACKET_ID
-vorhersage signal --from signal.json
+predict signal --from signal.json
 ```
 
 `monitor` and `epiq check` are read-only. The latter compares selected cells with
@@ -360,10 +360,10 @@ is required; an active prospective live run admits it at the next submission.
 ## Resolve and compare
 
 ```bash
-vorhersage schema resolution
-vorhersage resolve --from resolution.json
-vorhersage schema evaluation
-vorhersage evaluate --from evaluation-policy.json
+predict schema resolution
+predict resolve --from resolution.json
+predict schema evaluation
+predict evaluate --from evaluation-policy.json
 ```
 
 Resolutions require evidence, exact question version, known time, outcome and

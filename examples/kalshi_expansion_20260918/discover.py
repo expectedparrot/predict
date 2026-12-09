@@ -5,8 +5,8 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.parse import urlencode
 
-from vorhersage import market_data
-from vorhersage.common import now, require
+from predict import market_data
+from predict.common import now, require
 
 HERE = Path(__file__).resolve().parent
 

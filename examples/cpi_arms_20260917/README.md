@@ -62,7 +62,7 @@ release and contract fallback rules; see [question.json](run/question.json).
 
 Both arms use Gemini 3.1 Pro Preview, identical model settings and evidence, three
 independent repetitions, and one assessment call per repetition. There is no
-model-based review step. Vorhersage calculates scenario-mixture probabilities
+model-based review step. Predict calculates scenario-mixture probabilities
 and issues accepted forecasts without another model call. Each arm has separate
 immutable registration and each repetition has its own workflow state.
 

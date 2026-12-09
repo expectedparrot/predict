@@ -54,11 +54,11 @@ link several research inputs. Do not force a one-to-one pairing.
 Capture one claim and its supporting passage:
 
 ```bash
-vorhersage evidence add "The owner reports QA is complete." --project launch \
+predict evidence add "The owner reports QA is complete." --project launch \
   --url "urn:interview:owner" --title "Owner answer" \
   --excerpt "QA is complete; signup work remains." --claim-type observation
 
-vorhersage evidence add "QA is no longer the remaining launch bottleneck." --project launch \
+predict evidence add "QA is no longer the remaining launch bottleneck." --project launch \
   --url "urn:interview:owner" --title "Owner answer" \
   --excerpt "QA is complete; signup work remains." --claim-type inference \
   --inference-rationale "Assume no QA reopening; the reported remaining work is signup."
@@ -81,8 +81,8 @@ does not necessarily establish authority to impose the ban.
 After submitting an assessment:
 
 ```bash
-vorhersage next --project launch --output challenge-task.json
-vorhersage schema model_challenge
+predict next --project launch --output challenge-task.json
+predict schema model_challenge
 ```
 
 For a one-input judgment model, an illustrative `challenge-answer.json` is:
@@ -110,8 +110,8 @@ For a one-input judgment model, an illustrative `challenge-answer.json` is:
 ```
 
 ```bash
-vorhersage submit --project launch --task challenge-task.json --answer challenge-answer.json
-vorhersage next --project launch --output review-task.json
+predict submit --project launch --task challenge-task.json --answer challenge-answer.json
+predict next --project launch --output review-task.json
 ```
 
 Every actual input needs a transfer verdict: `supported`, `assumption`, or
@@ -166,7 +166,7 @@ through mapping and challenge. `retain` preserves the current model. Supply
 ## Build an empirical denominator from completed episodes
 
 Register episodes rather than counting each bill from one policy crisis as an
-independent trial. Save a case following `vorhersage schema reference_case`:
+independent trial. Save a case following `predict schema reference_case`:
 
 ```json
 {
@@ -188,8 +188,8 @@ claim an older capture time. If researching this case today, use today's actual
 knowledge/capture dates while preserving the historical event dates.
 
 ```bash
-vorhersage reference add --project launch --from case.json
-vorhersage reference query --project launch --from query.json
+predict reference add --project launch --from case.json
+predict reference query --project launch --from query.json
 ```
 
 `query.json` specifies `tags`, `horizon_days`, `known_as_of`, and `selection_rule`.

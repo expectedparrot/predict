@@ -6,9 +6,9 @@ import tempfile
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from vorhersage.common import now
-from vorhersage.widget import export
-from vorhersage.workflow import Workflow
+from predict.common import now
+from predict.widget import export
+from predict.workflow import Workflow
 
 
 def main(output):

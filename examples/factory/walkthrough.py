@@ -35,7 +35,7 @@ class Walkthrough:
             path = self.save(f"inputs/{self.seq:03d}_{args[0]}.json", data)
             self.seq += 1
             args = (*args, "--from", str(path))
-        p = subprocess.run([sys.executable, "-m", "vorhersage", "--project", str(self.root), *args],
+        p = subprocess.run([sys.executable, "-m", "predict", "--project", str(self.root), *args],
                            text=True, capture_output=True, check=False)
         if p.returncode:
             raise RuntimeError(p.stderr or p.stdout)

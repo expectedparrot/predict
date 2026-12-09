@@ -24,7 +24,7 @@ class CLITests(unittest.TestCase):
                 inputs.extractall(tmp)
             # Exercise the public CLI through the test interpreter, independent
             # of whether its console script has been installed on PATH.
-            function = "vorhersage() { " + shlex.quote(sys.executable) + " -m vorhersage \"$@\"; }\n"
+            function = "predict() { " + shlex.quote(sys.executable) + " -m predict \"$@\"; }\n"
             result = subprocess.run(["bash", "-e", "-c", function + "\n".join(commands)],
                                     cwd=tmp, text=True, capture_output=True, timeout=60)
             self.assertEqual(result.returncode, 0, result.stderr)
@@ -44,7 +44,7 @@ class CLITests(unittest.TestCase):
             self.assertIn("Left probability:  39.0%", result.stdout)
             self.assertIn("Right probability: 22.0%", result.stdout)
             self.assertTrue((Path(tmp) / "waymo.html").exists())
-            from vorhersage.workflow import Workflow
+            from predict.workflow import Workflow
             self.assertTrue(Workflow(Path(tmp) / "waymo").doctor()["ok"])
 
     def test_walkthrough_inputs_preserve_saved_model_assumptions(self):
@@ -60,11 +60,11 @@ class CLITests(unittest.TestCase):
                 self.assertEqual(json.loads(inputs.read("waymo-inputs/" + key + ".json")), original)
 
     def test_errors_are_machine_readable_and_next_schema_is_discoverable(self):
-        p = subprocess.run([sys.executable, "-m", "vorhersage", "bogus"], text=True, capture_output=True)
+        p = subprocess.run([sys.executable, "-m", "predict", "bogus"], text=True, capture_output=True)
         self.assertEqual(p.returncode, 1)
         self.assertEqual(p.stdout, "")
         self.assertEqual(json.loads(p.stderr)["errors"][0]["code"], "invalid_arguments")
-        p = subprocess.run([sys.executable, "-m", "vorhersage", "schema", "research"], text=True, capture_output=True)
+        p = subprocess.run([sys.executable, "-m", "predict", "schema", "research"], text=True, capture_output=True)
         self.assertEqual(p.returncode, 0, p.stderr)
         self.assertIn("evidence_refs", json.loads(p.stdout)["data"]["required"])
 
@@ -83,9 +83,9 @@ class CLITests(unittest.TestCase):
 
 class EpiqCLITests(unittest.TestCase):
     def test_generic_epiq_freeze_and_change_check_support_scalar_and_many(self):
-        from vorhersage.evidence import Epiq
-        from vorhersage.workflow import Workflow
-        from vorhersage.common import now
+        from predict.evidence import Epiq
+        from predict.workflow import Workflow
+        from predict.common import now
         source = ROOT.parent / "epiq/epiq/src"
         db = ROOT / "examples/patriots_2027/epiq_integration/patriots.sqlite"
         if not source.exists() or not db.exists():

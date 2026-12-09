@@ -7,13 +7,13 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from vorhersage import timeline, experiments
-from vorhersage.common import Error, now
-from vorhersage.schemas import check
-from vorhersage.store import Store
-from vorhersage.timeline_reports import export
-from vorhersage.widget import export as export_widget
-from vorhersage.workflow import Workflow
+from predict import timeline, experiments
+from predict.common import Error, now
+from predict.schemas import check
+from predict.store import Store
+from predict.timeline_reports import export
+from predict.widget import export as export_widget
+from predict.workflow import Workflow
 from test_workflow import packet, payload, question, run_spec, stamp
 from test_experiments import method
 
@@ -268,7 +268,7 @@ class IntegrationTests(unittest.TestCase):
         timeline.add(self.w.store, weighted(model()))
 
         def cli(*args):
-            result = subprocess.run([sys.executable, "-m", "vorhersage", "--project", self.tmp.name,
+            result = subprocess.run([sys.executable, "-m", "predict", "--project", self.tmp.name,
                                      "timeline", *args], capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
             return result.stdout
@@ -398,7 +398,7 @@ class IntegrationTests(unittest.TestCase):
         other = timeline.add(self.w.store, model(True))["timeline_model_id"]
         output = Path(self.tmp.name) / "comparison.html"
         for args in [("gaps", id), ("analyze", id, "--sensitivity"), ("compare", id, other), ("report", id, "--compare", other, "--output", str(output))]:
-            run = subprocess.run([sys.executable, "-m", "vorhersage", "--project", self.tmp.name, "timeline", *args], capture_output=True, text=True)
+            run = subprocess.run([sys.executable, "-m", "predict", "--project", self.tmp.name, "timeline", *args], capture_output=True, text=True)
             self.assertEqual(run.returncode, 0, run.stderr)
             self.assertEqual(json.loads(run.stdout)["status"], "ok")
         html = output.read_text(); self.assertNotIn('<img src=x', html); self.assertIn('\\u003c/script', html)

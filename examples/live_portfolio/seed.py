@@ -5,8 +5,8 @@ import argparse
 import json
 from pathlib import Path
 
-from vorhersage.common import now
-from vorhersage.workflow import Workflow
+from predict.common import now
+from predict.workflow import Workflow
 
 
 def seed(project):
@@ -31,7 +31,7 @@ def seed(project):
              "resolution_source": "https://www.nfl.com/", "event_group": "nfl_2026", "domain": "sports",
              "profile": "team_championship", "kind": "real"}
         w.question(q)
-        r = w.start({"question_id": id, "forecaster": "agent:vorhersage-live", "method": "researched judgment v1",
+        r = w.start({"question_id": id, "forecaster": "agent:predict-live", "method": "researched judgment v1",
                      "mode": "prospective", "information_as_of": now(), "max_searches": 12, "max_extra_tasks": 2})
         queue.append({"question": q, **r})
     output = {"queue": queue, "forecast_count": 0,

@@ -1,7 +1,7 @@
 # Historical replay: first executable benchmark example
 
 This example imports real historical questions and runs a constant-50% control
-through the full Vorhersage workflow. **It makes no model forecasts.** It checks
+through the full Predict workflow. **It makes no model forecasts.** It checks
 the importer, task loop, immutable issuance, and separate replay evaluator.
 
 The [first model comparison](model_pilot_01/RESULTS.md) is complete:
@@ -17,7 +17,7 @@ The [saved summary](smoke_output/summary.json) contains:
 | Historical crowd | 18 | 18 | 0.189758 |
 
 The crowd-minus-control difference is about -0.0602 on this small development
-cohort. It is descriptive, not evidence about Vorhersage's predictive skill.
+cohort. It is descriptive, not evidence about Predict's predictive skill.
 Two cases have no eligible historical crowd observations. No missing forecast
 is silently replaced with 50%.
 
@@ -62,7 +62,7 @@ curl -L --fail --silent --show-error \
   https://huggingface.co/datasets/YuehHanChen/forecasting/resolve/c88acc8705f03c8a6526b0b057200c1f0b1b8505/validation.json \
   -o /tmp/halawi-validation.json
 
-.venv/bin/vorhersage benchmark import-halawi \
+.venv/bin/predict benchmark import-halawi \
   --from /tmp/halawi-validation.json --out /tmp/halawi-replay-bundle \
   --revision c88acc8705f03c8a6526b0b057200c1f0b1b8505 --split validation \
   --limit 20 --seed vorhersage-1 --days-after-open 7 \
@@ -88,8 +88,8 @@ separation here is not an enforced security boundary.
 Initialize a fresh project, then start each case:
 
 ```bash
-.venv/bin/vorhersage --project /tmp/my-replay init
-.venv/bin/vorhersage --project /tmp/my-replay benchmark start \
+.venv/bin/predict --project /tmp/my-replay init
+.venv/bin/predict --project /tmp/my-replay benchmark start \
   --cases /tmp/halawi-replay-bundle/agent/cases.json \
   --case CASE_ID --forecaster agent:fixed_evidence --method fixed-evidence-v1
 ```
@@ -107,7 +107,7 @@ baselines are calculated by the evaluator and are not stored as issued forecasts
 The [saved policy](smoke_output/evaluation_policy.json) is a concrete example.
 
 ```bash
-.venv/bin/vorhersage --project /tmp/my-replay benchmark evaluate \
+.venv/bin/predict --project /tmp/my-replay benchmark evaluate \
   --cases /tmp/halawi-replay-bundle/agent/cases.json \
   --labels /tmp/halawi-replay-bundle/evaluator/labels.json \
   --manifest /tmp/halawi-replay-bundle/manifest.json \

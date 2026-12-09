@@ -486,12 +486,12 @@ thead{{background:var(--ep-dark-green);color:white}}tbody tr:nth-child(even){{ba
 @media print{{body{{background:white;font-size:11pt}}main{{max-width:none;padding:0}}nav,.technical{{display:none}}section{{border:0;padding:12px 0}}h2{{break-after:avoid}}tr{{break-inside:avoid}}a{{color:inherit}}.table-wrap{{overflow:visible}}}}
 </style></head><body><main>
 <header class="report-brand"><a class="brand" href="https://www.expectedparrot.com/" aria-label="Expected Parrot">
-<span class="brand-mark" aria-hidden="true">E[&#x1f99c;]</span><span><strong class="brand-name">Expected Parrot</strong><small class="brand-tagline">Open-source research tools</small></span></a><span class="brand-product">Vorhersage</span></header>
+<span class="brand-mark" aria-hidden="true">E[&#x1f99c;]</span><span><strong class="brand-name">Expected Parrot</strong><small class="brand-tagline">Open-source research tools</small></span></a><span class="brand-product">Predict</span></header>
 <p class="eyebrow">Forecast research report</p><h1>{title}</h1>
 <nav aria-label="Contents">{''.join(toc)}</nav><article>{''.join(parts)}</article>
 <details class="technical"><summary>Technical appendix — full research records, model inputs and provenance</summary>{appendix}
 <details class="audit"><summary>Complete report input (JSON)</summary><pre>{audit}</pre></details></details>
-<footer class="report-footer"><a href="https://www.expectedparrot.com/"><strong>Expected Parrot</strong></a> · Open-source research tools<br>Prepared with Vorhersage · Forecasting, research, and evidence.</footer>
+<footer class="report-footer"><a href="https://www.expectedparrot.com/"><strong>Expected Parrot</strong></a> · Open-source research tools<br>Prepared with Predict · Forecasting, research, and evidence.</footer>
 </main></body></html>'''
 
 
@@ -557,7 +557,7 @@ def render_latex(data):
              r"\definecolor{epgreen}{HTML}{428A5F}", r"\definecolor{epdarkgreen}{HTML}{214D35}", r"\usepackage[hidelinks]{hyperref}",
              r"\setlength{\parindent}{0pt}", r"\setlength{\parskip}{5pt}", r"\emergencystretch=3em", r"\sloppy",
              r"\title{" + title + "}",
-             r"\author{\href{https://www.expectedparrot.com/}{\textcolor{epgreen}{\textbf{Expected Parrot}}}\\{\small Open-source research tools}\\[4pt]{\small Vorhersage | Forecast research report}}",
+             r"\author{\href{https://www.expectedparrot.com/}{\textcolor{epgreen}{\textbf{Expected Parrot}}}\\{\small Open-source research tools}\\[4pt]{\small Predict | Forecast research report}}",
              r"\date{" + tex_escape(data["report_metadata"]["generated_at"]) + "}",
              r"\begin{document}", r"\maketitle", r"{\color{epgreen}\hrule height 1.5pt}\vspace{8pt}"]
     reading = sections(data)

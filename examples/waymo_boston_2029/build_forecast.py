@@ -7,12 +7,12 @@ this script was authored. Running this script does not refresh the evidence.
 import json
 from pathlib import Path
 
-from vorhersage.common import now
-from vorhersage.evidence import audit
-from vorhersage.odds import calculate
-from vorhersage.store import Store
-from vorhersage.widget import export
-from vorhersage.workflow import Workflow
+from predict.common import now
+from predict.evidence import audit
+from predict.odds import calculate
+from predict.store import Store
+from predict.widget import export
+from predict.workflow import Workflow
 
 ROOT = Path(__file__).resolve().parent
 QUESTION_ID = "waymo_boston_public_paid_driverless_before_2029"

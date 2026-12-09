@@ -8,7 +8,7 @@ research; [the replication audit](REPLICATION.md) documents the remaining gaps.
 
 [Read the executed report](output/REPORT.md), with reconstructed Figures 6–9,
 or inspect [all 2,940 panel cells](output/panel.csv). This example imports the
-authors' four original sessions (11,760 probabilities) into Vorhersage and
+authors' four original sessions (11,760 probabilities) into Predict and
 recomputes unweighted probability medians and geometric medians of paired
 within-model conditional ratios. All 376 checks against the saved published
 summaries pass. It makes no model calls.
@@ -23,7 +23,7 @@ to the original [third-party carve-outs](source/LICENSE-DATA).
 
 ## Run offline
 
-From the repository root, with Vorhersage installed in the environment:
+From the repository root, with Predict installed in the environment:
 
 ```bash
 .venv/bin/python examples/airo/reproduce.py --out /tmp/airo-reproduction
@@ -64,7 +64,7 @@ and exact selected line hashes. No probability-based filtering is applied.
 - The authors' unconditional diagnostic reproduces **0 violations in 1,996
   comparisons**. Its 24 BRACKET comparisons span different counting windows and
   are retained as a diagnostic rather than registered as logical implications.
-- Vorhersage separately audits valid implications and their transitive consequences
+- Predict separately audits valid implications and their transitive consequences
   under every condition. It finds four conditional inconsistencies in Opus 5;
   the report lists the unchanged source probabilities. These are outside the
   paper's unconditional coherence claim.

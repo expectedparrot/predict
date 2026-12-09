@@ -21,15 +21,31 @@ The package checks the recorded inputs, computes the declared model, identifies
 missing inputs, and preserves the work. Its tools cover deadline models,
 scenario calculations, reference classes, evidence review, and forecast revision.
 
-The single-question workflow defaults to **deep research** with 60 searches and
-eight follow-up tasks available. The agent plans and searches close and broader
-reference classes before estimating, retaining imperfect analogies and partial
-outcomes as evidence for model inputs. Further research and logged budget
-extensions are supported; an empirical rate is used only when justified.
-Explicit standard and experimental-ablation runs remain available. See
-[Deep research mode](docs/DEEP_RESEARCH.md).
+## Use Predict with your coding agent
 
-Run `predict guide` for the workflow and `predict next` in the project directory for the next step. The [workflow guide](docs/AGENT_GUIDE.md) is also available before installation.
+Open Codex, Claude Code, or another coding agent with terminal access in the folder where you want to keep your forecasts. You can describe the question in ordinary language. The agent does the research and runs Predict, and the project folder keeps the sources, estimates, and revisions across chats.
+
+### Copy and paste into an agent
+
+```text
+Use Predict to help me make a forecast. Run `predict guide` to learn the
+workflow. If Predict is missing, install it with
+uv tool install "predict @ git+https://github.com/expectedparrot/predict.git@main"
+and run the guide. Ask me what I want to forecast.
+```
+
+For a first forecast, try this question in the same chat.
+
+```text
+Will Waymo offer paid driverless rides to the public in Boston before 2029?
+Keep the study in a folder called boston-rides. Agree with me on what counts
+as a ride and which source will settle the question. Then research it using
+dated sources, record your evidence in Predict, and issue a forecast. Show me
+the probability, the assumption that matters most, and where you saved the report.
+```
+
+- **Explore a condition.** “In the same project, map whether state permission comes through before 2028. Estimate its probability and the launch probability on each branch. Show me how those estimates combine.” [Conditional forecasting walkthrough](docs/CONDITIONAL_FORECASTS.md)
+- **Resume later.** “My study is in `boston-rides`. Run `predict show --project boston-rides` from its parent folder. Summarize what we have and continue with the next research task if one is open.” [Agent workflow guide](docs/AGENT_GUIDE.md)
 
 ## Conditional forecasts
 
@@ -46,7 +62,7 @@ The Python import and console command are both `predict`. Existing projects open
 Requires [uv](https://docs.astral.sh/uv/getting-started/installation/), Git, and
 Python 3.11 or newer. The example below runs locally without an account or model
 service. For an agent with Expected Parrot access, use the
-[copyable agent setup](#copy-and-paste-into-an-agent).
+[Expected Parrot agent setup](#use-expected-parrot-services-with-your-agent).
 
 ## Web research with Exa and Firecrawl
 
@@ -619,6 +635,14 @@ replay and the limits of procedural checklists.
 
 ## Try it on your question
 
+The single-question workflow defaults to **deep research** with 60 searches and
+eight follow-up tasks available. The agent plans and searches close and broader
+reference classes before estimating, retaining imperfect analogies and partial
+outcomes as evidence for model inputs. Further research and logged budget
+extensions are supported; an empirical rate is used only when justified.
+Explicit standard and experimental-ablation runs remain available. See
+[Deep research mode](docs/DEEP_RESEARCH.md).
+
 Start with the question itself:
 
 ```bash
@@ -659,7 +683,7 @@ review and the HTML/branding checks in `ep report check`.
 For an agent with Expected Parrot access, copy the setup below and ask it to
 show you the model and the assumptions you should review, alongside the number.
 
-### Copy and paste into an agent
+### Use Expected Parrot services with your agent
 
 Copy this block into your coding agent along with a forecasting question:
 

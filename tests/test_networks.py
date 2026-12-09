@@ -342,3 +342,61 @@ def test_promote_can_start_research_and_pin_before_return(project):
     task = w.next(created["run_id"])
     assert task["task"]["network_dependency"]["target"] == {"node": "permit", "state": "Yes"}
     assert call("net start-study fork@1 permit")["run_id"] == created["run_id"]
+
+
+def test_disagreement_at_equal_headline(project, tmp_path, capsys):
+    _, call = project
+    call("net save fork")
+    call(f"net export fork@1 --output {tmp_path / 'fork.json'}")
+    call(f"net import alternate --from {tmp_path / 'fork.json'}")
+    for parent, weights in (("Yes", ".3,.7"), ("No", ".7,.3")):
+        call(f"net table set alternate target --given cause={parent} --probs {weights} --reason fixture")
+    call("net save alternate")
+    before = call("net log fork")
+    result = call("net disagree fork@1 alternate@1")
+    assert result["baseline_gap"] == pytest.approx(0)
+    assert [row["question_id"] for row in result["ranking"]] == ["cause", "signal"]
+    cause = result["ranking"][0]
+    assert cause["max_gap"] == pytest.approx(.5)
+    assert cause["expected_gap"] == pytest.approx(.5)
+    assert cause["outcomes"][0]["left"] == pytest.approx({"chance": .5, "forecast": .8})
+    assert cause["outcomes"][0]["right"]["forecast"] == pytest.approx(.3)
+    assert call("net log fork") == before
+    call("net table set alternate cause --probs 1,0 --reason certainty")
+    draft = call("net disagree fork alternate")["ranking"][0]
+    assert draft["expected_gap"] is None
+    assert draft["outcomes"][1]["right"]["forecast"] is None
+    assert call("net disagree fork@1 alternate@1") == result
+    cli.main(["--project", str(tmp_path), "net", "disagree", "alternate@1", "fork@1", "--format", "text"])
+    assert "30.0% vs 80.0%" in capsys.readouterr().out
+
+
+def test_disagreement_matches_registered_state_and_version(project, tmp_path):
+    workflow, call = project
+    path = tmp_path / "network.json"
+    call(f"net export fork --output {path}")
+    doc = json.loads(path.read_text())
+    cause = next(node for node in doc["nodes"] if node["id"] == "cause")
+    cause["id"] = "readiness"
+    cause["states"] = ["ready", "delayed"]
+    cause["links"][0]["state"] = "ready"
+    for node in doc["nodes"]:
+        if node["parents"] == ["cause"]:
+            node["parents"] = ["readiness"]
+            for row in node["rows"]:
+                row["given"] = {"readiness": "ready" if row["given"]["cause"] == "Yes" else "delayed"}
+        if node["id"] == "signal":
+            node["links"] = []
+    path.write_text(json.dumps(doc))
+    call(f"net import renamed --from {path}")
+    data = call("net disagree fork renamed")
+    assert len(data["ranking"]) == 1 and data["ranking"][0]["max_gap"] == pytest.approx(0)
+    assert data["unlinked_nodes"]["right"] == ["signal"]
+    assert data["skipped"][0]["question_id"] == "signal"
+    call("net new other --target cause")
+    with pytest.raises(Error, match="same registered question version"):
+        call("net disagree fork other")
+    workflow.question({**question("target"), "text": "Target with revised criteria"}, expected_version=1)
+    call("net new updated --target target")
+    with pytest.raises(Error, match="same registered question version"):
+        call("net disagree fork updated")

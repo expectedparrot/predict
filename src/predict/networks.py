@@ -16,6 +16,7 @@ from .workflow import verify_refs
 READ_ONLY = {
     "query",
     "rank",
+    "disagree",
     "paths",
     "support",
     "check",
@@ -157,6 +158,10 @@ def _read(c, workflow, args, net):
     action = args.net_action
     ref = args.name
     store = workflow.store
+    if action == "disagree":
+        from .network_disagreement import compare
+
+        return compare(c, net, model.read(c, args.other))
     if action == "show":
         return {"network": model.address(net), "document": net}
     if action == "export":

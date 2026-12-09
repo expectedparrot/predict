@@ -28,11 +28,22 @@ Open Codex, Claude Code, or another coding agent with terminal access in the fol
 ### Copy and paste into an agent
 
 ```text
-Use Predict to help me make a forecast. Run `predict guide` to learn the
-workflow. If Predict is missing, install it with
+Use Predict to help me make a forecast. Run `predict skills show predict-forecast --human`
+and follow the bundled workflow. If Predict is missing, install it with
 uv tool install "predict @ git+https://github.com/expectedparrot/predict.git@main"
-and run the guide. Ask me what I want to forecast.
+and run the skill command. Ask me what I want to forecast.
 ```
+
+The installed CLI includes skills for forecasting, condition maps, and event networks. Agents can discover and read them offline from any folder. To make them available for automatic discovery in a Codex project, run the install command from that project's root. For Claude Code, use `.claude/skills` as the target.
+
+```bash
+predict skills list --human
+predict skills search disagreement
+predict skills show predict-event-network --human
+predict skills install --target .agents/skills
+```
+
+Use `--skill predict-event-network` with `install` to copy just that bundle and its worked example. Rerun the install command after upgrading Predict to refresh the copies.
 
 For a first forecast, try this question in the same chat.
 

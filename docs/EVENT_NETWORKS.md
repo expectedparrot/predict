@@ -81,6 +81,14 @@ The solver returns one feasible assignment when several exist. Review the select
 
 A result can agree with an issued forecast while depending on guessed inputs. Read `coherent_with` alongside `support`, which allocates target probability mass by the weakest input on each contributing path. Observed and forced nodes are settings. If settings alone determine a world, its share is reported separately. Grades track how numbers entered the model. Reviewing the sources and validating the forecasts against outcomes remain separate tasks.
 
+## Where would two forecasters disagree?
+
+Run `predict net disagree FIRST@1 SECOND@1 --format text` on two networks for the same registered target question version. Both networks must be in the same project. To compare condition maps, first run `predict net import NAME --from-condition-map MAP` and `predict net save NAME` for each.
+
+Each ranked question has a state linked to the same question ID and version in both models. YES means that state occurred. NO combines all its alternative states, including for categorical nodes. The command uses observational conditioning in both models. It skips unlinked nodes, one-sided links, and target or resolved nodes. A zero-probability answer has an undefined conditional forecast in that model.
+
+The ranking uses the largest absolute gap after an answer possible under both models. The JSON also gives the starting gap, the change from that gap, the probability of each answer under each model, and the expected gap weighted by the average of their answer probabilities. The expected gap is undefined if a positive-weight answer has an undefined forecast. For a replay of two independently elicited forecasts where one answer takes a 6-point gap to 15 points, run `predict skills show predict-event-network --reference references/compare-cpi.md --human`.
+
 ## Versions and integration
 
 - Use `NAME` for the working copy and `NAME@VERSION` for a saved model. Edits accept `--expected-revision N` and `--author NAME`. `net log NAME` shows the history. Starting a study from a draft pins a saved version; later edits mark the dependency stale in the study's next task.

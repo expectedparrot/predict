@@ -64,6 +64,7 @@ def add_commands(commands):
         "show",
         "query",
         "rank",
+        "disagree",
         "paths",
         "sensitivity",
         "explain",
@@ -110,6 +111,8 @@ def add_commands(commands):
             ap.add_argument("--output", required=True)
         if action in ("query", "support", "rank", "paths", "next"):
             query(ap)
+        if action == "disagree":
+            ap.add_argument("other", help="Second network in this project (NAME or NAME@VERSION)")
         if action == "paths":
             ap.add_argument("--top", type=int, default=10)
         if action == "sensitivity":

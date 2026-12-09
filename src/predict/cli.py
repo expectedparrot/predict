@@ -26,9 +26,11 @@ from .reference import add as add_reference, query as query_reference
 from . import experiments, sessions, session_runtime, session_studies, session_reports
 from . import market_data, workbench, reports, report_context, setup, study, study_text
 from . import research as web_research
-from . import condition_maps, report_check, network_cli
+from . import condition_maps, report_check, network_cli, skill_cli
 
 GUIDE = """Predict records research, computes declared models, and preserves issued forecasts and their revisions. You collect evidence and judge the inputs.
+Discover bundled agent workflows with predict skills list. Read a workflow with predict skills show NAME --human.
+Use net disagree LEFT RIGHT to rank shared observations by the gap between conditional forecasts.
 For one question, use start TEXT --project FOLDER. This saves an undefined question, without inventing a probability.
 Supply --deadline TIME --yes CRITERIA --source SOURCE to start research immediately, or record them later with define --project FOLDER.
 Agents should agree on the event definition with the user and supply --forecaster NAME for attribution. The default forecaster is user.
@@ -214,6 +216,7 @@ def parser():
         commands.add_parser(name)
     scenario = commands.add_parser("scenario")
     scenario.add_argument("--from", dest="input", required=True)
+    skill_cli.add_commands(commands)
     network_cli.add_commands(commands)
     maps = commands.add_parser("condition-map", help="Map conditional questions and forecast their branches")
     actions = maps.add_subparsers(dest="action", required=True)
@@ -558,6 +561,8 @@ def dispatch(args):
     w = Workflow(args.project)
     s = w.store
     command = args.command
+    if command == "skills":
+        return skill_cli.execute(args)
     if command == "start":
         if args.input or any(getattr(args, key) is not None for key in setup.QUESTION_OPTIONS):
             question = setup.question_input(args, default_id="question")
@@ -941,8 +946,15 @@ def main(argv=None):
                 pass
             return
         data = dispatch(args)
+        if args.command == "skills" and args.human and not args.json:
+            print(skill_cli.render(data))
+            return
         if args.command == "net" and args.format == "text" and not args.json:
-            print(network_cli.render(data))
+            if args.net_action == "disagree":
+                from .network_disagreement import render
+                print(render(data))
+            else:
+                print(network_cli.render(data))
             return
         if args.command == "condition-map" and args.action != "score" and not args.json:
             print(condition_maps.render(data))

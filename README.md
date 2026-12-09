@@ -66,7 +66,7 @@ Map an observable condition, forecast its chance, and estimate the target on eac
 
 For events that share causes, use `predict net` to build a network of linked probability tables. You can ask how learning an inspection result changes a shipping forecast, compare that with waiving the inspection, and rank the questions worth researching next. Each result records how much of the estimate depends on studied, judged, solved, or guessed inputs. [Build and explore an event network](docs/EVENT_NETWORKS.md)
 
-Two historical replays illustrate how to check a forecast comparison. A weather condition map improved held-out Brier loss in Chicago and worsened it in New York. In an 80-response model pilot, one additional resolved question reversed a pairwise ranking. [Weather experiment](examples/conditional_weather/README.md) · [Model comparison experiment](examples/backtesting/model_pilot_01/COHORTS.md)
+Use `predict condition-map backtest --from series.json` to compare baseline and conditional forecasts on the same resolved cases. A weather condition map improved held-out Brier loss in Chicago and worsened it in New York. In an 80-response model pilot, one additional resolved question reversed a pairwise ranking. [Weather experiment](examples/conditional_weather/README.md) · [Model comparison experiment](examples/backtesting/model_pilot_01/COHORTS.md)
 
 ## Install
 

@@ -39,6 +39,22 @@ An open input is shown as `open`. Missing estimates in a branch assigned exactly
 
 In `condition-map show --json`, each split has an `expected_brier_reduction` in squared-probability units. If the condition has chance *w*, and the two conditional target probabilities are *a* and *b*, the model expects Brier loss to fall by *w(1 − w)(a − b)²* after learning this answer. For a nested split the calculation assumes its parent path has occurred. A certain answer yields zero if the reachable target estimate exists. Missing required inputs yield null. Compare with the reduction actually observed on held-out targets. [Two-city weather replay](../examples/conditional_weather/README.md)
 
+## Backtest a split against an existing forecast
+
+Run `predict condition-map backtest --from series.json` in any directory, or use `--from -` for standard input. Supply the target date, baseline probability, forecasts for both possible branches, observed branch, and binary target outcome for each held-out case. Choose forecasts from the information available before the target outcome was known. The command scores supplied probabilities and accepts a baseline that can vary with each case.
+
+```json
+{
+  "cases": [
+    {"date": "2026-09-07", "baseline": 0.49, "conditional": {"yes": 0.55, "no": 0.40}, "branch": "no", "outcome": 1}
+  ]
+}
+```
+
+Dates use YYYY-MM-DD. The date serves as the default case ID. Supply a distinct `case_id` per target when several share a date. Use null for an unavailable probability, unknown branch, or unresolved target. A case enters both means when its baseline, realized branch forecast, branch, and outcome are known. The output lists exclusions and their reasons. A missing forecast on the unrealized branch leaves the pair eligible.
+
+A positive `brier_reduction` means lower average loss after conditioning. For the rounded example above the loss rises from 0.2601 to 0.36, giving a reduction of −0.0999. Each branch shows how often it occurred, how often it could be scored, and its contribution to the overall reduction. The case list ranks dates by absolute change in loss and retains the sign. Read `predict schema condition_backtest` for the input contract. [Weather-guidance replay](../examples/conditional_weather/README.md#does-yesterdays-high-add-information-to-weather-guidance)
+
 ## Evaluate and extend
 
 Record outcomes through the ordinary `predict resolve` workflow. Then use `predict condition-map score boston --revision N` to evaluate the judgments in a specific map revision against the latest resolutions. The condition probability receives its own binary Brier score. A target sub-forecast receives a score when its path occurred and its target resolved. The output identifies unrealized paths, missing or disputed outcomes, and forecasts recorded after an applicable deadline or outcome became known. The implied target probability is a derived number and is displayed by `show`.

@@ -22,3 +22,23 @@ python examples/conditional_weather/replay.py
 ```
 
 [Replay code](replay.py) · [Per-day results](results.json)
+
+## Does yesterday's high add information to weather guidance?
+
+We repeated the comparison on the same test dates using the archived National Blend of Models station guidance (NBS). For each target we used the previous day's 06 UTC run and its maximum-temperature value at a 42-hour lead. Both estimates use that same forecast. The baseline adds each training error (observed minus predicted high) to the current predicted high and counts how often the result reaches 80°F. The conditional version uses only errors following the matching hot or cool day. Both counts use one extra hot and one extra cool observation. This is a retrospective comparison after the previous day's observed maximum is available.
+
+| Station | Paired dates | Guidance Brier | Guidance with split | Brier reduction |
+| --- | ---: | ---: | ---: | ---: |
+| Chicago Midway | 20 | 0.04658 | 0.05799 | −0.01141 |
+| New York Central Park | 11 | 0.07029 | 0.07752 | −0.00723 |
+
+In Chicago, the 16 dates following a hot day contributed +0.00019 to the overall reduction. The four dates following a cooler day contributed −0.01160. On September 7 the high reached 80°F, while applying the cool-day branch had lowered the estimated chance from 48.8% to 40%. In New York the largest deterioration was on September 5, when the hot-day branch raised the estimate from 42.9% to 50% and the high stayed below 80°F. The smaller branch samples and one-season holdouts limit what we can infer about future forecasts.
+
+Generate the paired inputs and score them from the repository root. The report includes every held-out date in descending order of absolute change in Brier loss.
+
+```bash
+python examples/conditional_weather/guidance_cases.py MDW | predict condition-map backtest --from -
+python examples/conditional_weather/guidance_cases.py NYC | predict condition-map backtest --from -
+```
+
+[Chicago guidance archive](../market_workbench/chicago_20260917/research/raw/nbs_history.csv) · [New York guidance archive](../market_workbench/nyc_20260916/research/raw/nbs_history.csv)

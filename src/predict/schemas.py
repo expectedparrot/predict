@@ -189,6 +189,13 @@ COHORT = array(obj({"question_id": TEXT, "version": {"type": "integer", "minimum
 EVALUATION = obj({"question_versions": COHORT, "forecasters": array(TEXT, 1),
                   "cutoff": TIME, "resolution_as_of": TIME,
                   "mode": enum("prospective", "retrospective", "simulation")})
+OPTIONAL_PROB = {**PROB, "type": ["number", "null"]}
+CONDITION_BACKTEST_CASE = obj({
+    "case_id": TEXT, "date": {**TEXT, "format": "date"}, "baseline": OPTIONAL_PROB,
+    "conditional": obj({"yes": OPTIONAL_PROB, "no": OPTIONAL_PROB}),
+    "branch": enum("yes", "no", None), "outcome": enum(0, 1, None),
+}, ["date", "baseline", "conditional", "branch", "outcome"])
+CONDITION_BACKTEST = obj({"cases": array(CONDITION_BACKTEST_CASE, 1)})
 REPLAY_EVALUATION = obj({"forecast_ids": array(TEXT), "forecasters": array(TEXT, 1),
                          "experiment": TEXT, "contamination_assessment": TEXT})
 SOURCE = obj({"id": TEXT, "url": TEXT, "title": TEXT, "excerpt": TEXT, "retrieved_at": TIME,
@@ -427,7 +434,7 @@ SCHEMAS = {"network": NETWORK, "question": QUESTION, "profile": PROFILE, "run": 
            "intake": INTAKE, "inquiry": INQUIRY, "parameter_support": PARAMETER_SUPPORT,
            "prior": PRIOR, "drivers": DRIVERS, "research": RESEARCH, "assessment": ASSESSMENT,
            "review": REVIEW, "issue": ISSUE, "resolution": RESOLUTION, "signal": SIGNAL,
-           "evaluation": EVALUATION, "replay_evaluation": REPLAY_EVALUATION,
+           "evaluation": EVALUATION, "replay_evaluation": REPLAY_EVALUATION, "condition_backtest": CONDITION_BACKTEST,
            "packet": PACKET, "epiq_selection": SELECTION, "scenario_mixture": MIXTURE,
            "odds_ledger": ODDS_LEDGER, "timeline_model": TIMELINE_MODEL,
            "timeline_structure": TIMELINE_STRUCTURE, "timeline_research": TIMELINE_RESEARCH,

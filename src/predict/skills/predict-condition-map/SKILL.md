@@ -20,4 +20,6 @@ At a split, estimate the condition given the path so far. At a leaf, estimate th
 
 To prioritize a split, inspect `expected_brier_reduction` in the JSON. It combines the chance of each answer with how far apart the branch forecasts are. It describes the expected gain under the map’s own assumptions.
 
+For a dated series with an existing baseline, use `predict schema condition_backtest` and `predict condition-map backtest --from series.json`. Read the paired Brier reduction, each branch’s observed and scored counts, exclusions, and the dated cases with the largest changes.
+
 After outcomes are recorded, run `predict condition-map score launch-map --revision N` on the forecast revision you want to evaluate. To compare two maps before resolution, import each with `predict net import NAME --from-condition-map MAP`, then follow `predict skills show predict-event-network`.
